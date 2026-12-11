@@ -1104,3 +1104,19 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
 .nika-tab{border:0;background:none;font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer;padding:4px 2px;border-bottom:2px solid transparent;transition:.15s}
 .nika-tab:hover{color:#2a2d8d}
 .nika-tab.active{color:#2a2d8d;border-bottom-color:#2a2d8d;font-weight:700}
+
+/* ==========================================================
+   v11: Mobile App-Style Bottom Navigation Bar
+   ========================================================== */
+.mob-app-nav{display:none}
+@media(max-width:760px){
+  .mob-app-nav{position:fixed;left:0;right:0;bottom:0;z-index:75;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(255,255,255,.96);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(17,19,46,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mob-app-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mut);font-size:11px;font-weight:600;padding:4px 2px;border-radius:10px;transition:.15s}
+  .mob-app-nav .mob-ico{width:34px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:15px;transition:.18s}
+  .mob-app-nav a.active{color:#2a2d8d;font-weight:700}
+  .mob-app-nav a.active .mob-ico{background:#eef0fb;color:#2a2d8d;transform:translateY(-1px)}
+  .wa-float{bottom:calc(74px + env(safe-area-inset-bottom))!important;right:14px;width:50px;height:50px;font-size:23px}
+  .ftr{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media print{.mob-app-nav{display:none!important}}

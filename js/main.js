@@ -128,7 +128,16 @@
     <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(S.name)} · GSTIN ${esc(S.gstin)}</span>
     <span>All medicines are dispensed under the supervision of a registered pharmacist.</span></div>
   </div></footer>
-  <a class="wa-float" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`;
+  <a class="wa-float" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+  <nav class="mob-app-nav" aria-label="Mobile quick navigation">
+    ${[
+      ['index.html', 'Home', 'fa-house', 'home'],
+      ['medicines.html', 'Medicines', 'fa-pills', 'medicines'],
+      ['rate-list.html', 'Rates', 'fa-tags', 'rates'],
+      ['about.html', 'Hospital', 'fa-hospital', 'about'],
+      ['contact.html', 'Contact', 'fa-phone', 'contact']
+    ].map(([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><span class="mob-ico"><i class="fa-solid ${i}"></i></span><span>${l}</span></a>`).join('')}
+  </nav>`;
 
   /* ---------- Shared UI ---------- */
   document.body.insertAdjacentHTML('beforeend', `
@@ -413,9 +422,10 @@
 
     const popCats = ['', 'Fever & Pain', 'Antibiotic', 'Diabetes', 'Heart & BP', 'Vitamins'];
     let activePop = '';
-    const renderFeatured = () => {
+    const renderFeatured = (animate = false) => {
       const list = DATA.meds.filter(m => m.stock > 0 && (!activePop || m.category === activePop)).slice(0, 8);
       $('#featured').innerHTML = list.map(medCard).join('');
+      if (animate) animateEls('#featured .med');
     };
     if ($('#popTabs')) {
       const drawPopTabs = () => {
@@ -424,11 +434,11 @@
       };
       $('#popTabs').addEventListener('click', e => {
         const b = e.target.closest('[data-ptab]'); if (!b) return;
-        activePop = b.dataset.ptab; drawPopTabs(); renderFeatured();
+        activePop = b.dataset.ptab; drawPopTabs(); renderFeatured(true);
       });
       drawPopTabs();
     }
-    renderFeatured();
+    renderFeatured(false);
     if ($('#homeRatePreview')) {
       $('#homeRatePreview').innerHTML = medTableHtml(DATA.meds.slice(0, 6), S.showPtr);
     }
@@ -552,13 +562,73 @@
     $$('.legal h2[id]').forEach(h => io.observe(h));
   }
 
-  /* ---------- Reveal on scroll ---------- */
-  const reveal = () => { const rv = $$('.reveal:not(.in)');
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    rv.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; ro.observe(el); });
-  } else rv.forEach(el => el.classList.add('in')); };
+  /* ---------- GSAP + ScrollTrigger & Reveal ---------- */
+  const animateEls = sel => {
+    if (!window.gsap) return;
+    const els = $$(sel);
+    if (!els.length) return;
+    gsap.fromTo(els, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity', overwrite: true });
+  };
+
+  const batchSel = [
+    '.nika-trust-item', '.nika-cat-item', '.nika-promo-card', '.nika-deal-card',
+    '.med', '.fcard', '.rcard', '.bcard', '.gitem', '.faq-item', '.kpi',
+    '.cert-frame-card', '.team-mini-card', '.hosp-meta-item', '.step', '.mv',
+    '.med-rt tbody tr.med-row', '.cinfo', '.legal section'
+  ].join(', ');
+
+  const bindScrollBatch = () => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    const targets = $$(batchSel).filter(el => !el.dataset.gsapBound);
+    if (!targets.length) return;
+    targets.forEach(el => { el.dataset.gsapBound = '1'; });
+    ScrollTrigger.batch(targets, {
+      start: 'top 92%',
+      once: true,
+      onEnter: batch => gsap.from(batch, {
+        y: 24, opacity: 0, duration: 0.55, stagger: 0.055, ease: 'power2.out',
+        clearProps: 'transform,opacity', overwrite: true
+      })
+    });
+    ScrollTrigger.refresh();
+  };
+
+  const reveal = () => {
+    const rv = $$('.reveal:not(.in)');
+    if (window.gsap && window.ScrollTrigger) {
+      rv.forEach(el => el.classList.add('in'));
+      bindScrollBatch();
+      return;
+    }
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      rv.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; ro.observe(el); });
+    } else rv.forEach(el => el.classList.add('in'));
+  };
+
+  const initGSAP = () => {
+    if (!window.gsap || !window.ScrollTrigger) { reveal(); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    $$('.reveal').forEach(el => el.classList.add('in'));
+
+    const heroItems = $$('.nika-slide:first-child .nika-slide-copy > *, .nika-slide:first-child .nika-slide-art, .page-hd h1, .page-hd p, .page-hd-visual');
+    if (heroItems.length) {
+      gsap.from(heroItems, { y: 22, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+
+    $$('.sec-head, .nika-center-head, .nika-row-head, .hosp-msg-head, .hosp-quote, .cta').forEach(el => {
+      gsap.from(el, {
+        y: 22, opacity: 0, duration: 0.58, ease: 'power2.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+      });
+    });
+
+    bindScrollBatch();
+    // Re-bind after pages.js populates dynamic FAQ/Blog/Reviews/Gallery
+    requestAnimationFrame(() => bindScrollBatch());
+  };
 
   drawQR();
+  initGSAP();
   window.SITE = { DATA, S, $, $$, toast, openModal, closeModal, medCard, drawQR, reveal, save: () => DB.save(DATA) };
 })();
