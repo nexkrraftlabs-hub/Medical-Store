@@ -293,11 +293,13 @@
 
   /* ---------- Page: Home ---------- */
   if (page === 'home') {
-    $('#heroSearch').addEventListener('submit', e => {
-      e.preventDefault();
-      const q = $('#heroQ').value.trim();
-      location.href = 'medicines.html' + (q ? '?q=' + encodeURIComponent(q) : '');
-    });
+    if ($('#heroSearch')) {
+      $('#heroSearch').addEventListener('submit', e => {
+        e.preventDefault();
+        const q = $('#heroQ').value.trim();
+        location.href = 'medicines.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+      });
+    }
     /* Hero Auto-Slider */
     const heroSlider = $('#heroSlider'), heroTrack = $('#heroSlidesTrack'), heroDots = $('#heroDots');
     if (heroSlider && heroTrack && heroTrack.children.length) {
@@ -380,8 +382,8 @@
     $('#sMeds').textContent = DATA.meds.length;
     $('#sCats').textContent = cats().length;
     $('#sDisc').textContent = avgDisc + '%';
-    $('#fPacks').textContent = packs.toLocaleString('en-IN') + '+';
-    $('#fUpd').textContent = fmtDate(lastUpdate(DATA));
+    if ($('#fPacks')) $('#fPacks').textContent = packs.toLocaleString('en-IN') + '+';
+    if ($('#fUpd')) $('#fUpd').textContent = fmtDate(lastUpdate(DATA));
     $('#ctaWa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent('Hi, I want to check medicine availability.');
     $('#ctaWa').target = '_blank';
     $('#ctaCall').href = 'tel:' + S.phone.replace(/\s/g, '');
