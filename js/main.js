@@ -1,0 +1,210 @@
+/* ==========================================================
+   Sanjeevani Medical Store - Public website script (vanilla JS)
+   ========================================================== */
+(() => {
+  const DATA = DB.load();
+  const S = DATA.store;
+  const page = document.body.dataset.page;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  /* ---------- Header ---------- */
+  const NAV = [
+    ['index.html', 'Home', 'fa-house', 'home'],
+    ['medicines.html', 'Medicines', 'fa-pills', 'medicines'],
+    ['rate-list.html', 'Rate List', 'fa-tags', 'rates'],
+    ['privacy-policy.html', 'Privacy Policy', 'fa-shield-halved', 'privacy'],
+    ['terms.html', 'Terms', 'fa-file-contract', 'terms']
+  ];
+  $('#site-header').outerHTML = `
+  <header class="hdr"><div class="container">
+    <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
+      <span>${esc(S.name)}<small>DL ${esc(S.lic20)}</small></span></a>
+    <nav class="nav" id="nav">${NAV.map(([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><i class="fa-solid ${i}"></i>${l}</a>`).join('')}</nav>
+    <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+  </div></header>`;
+  const menuBtn = $('#menuBtn'), nav = $('#nav');
+  menuBtn.addEventListener('click', () => {
+    const o = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', o);
+    menuBtn.innerHTML = `<i class="fa-solid ${o ? 'fa-xmark' : 'fa-bars'}"></i>`;
+  });
+
+  /* ---------- Footer ---------- */
+  $('#site-footer').outerHTML = `
+  <footer class="ftr"><div class="container">
+    <div class="ftr-grid">
+      <div>
+        <a href="index.html" class="logo" style="color:#fff;margin-bottom:14px"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>${esc(S.name)}</a>
+        <p style="max-width:36ch">${esc(S.tagline)}. Genuine medicines, a registered pharmacist on duty and prices never above MRP.</p>
+      </div>
+      <div><h4>Quick links</h4><ul>${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="admin.html">Admin panel</a></li></ul></div>
+      <div><h4>Licence</h4><ul>
+        <li><i class="fa-solid fa-certificate"></i><span>DL 20B: ${esc(S.lic20)}</span></li>
+        <li><i class="fa-solid fa-certificate"></i><span>DL 21B: ${esc(S.lic21)}</span></li>
+        <li><i class="fa-solid fa-user-tie"></i><span>Holder: ${esc(S.holder)}</span></li>
+        <li><i class="fa-solid fa-user-doctor"></i><span>${esc(S.pharmacist)} (${esc(S.regNo)})</span></li></ul></div>
+      <div><h4>Contact</h4><ul>
+        <li><i class="fa-solid fa-location-dot"></i><span>${esc(S.address)}</span></li>
+        <li><i class="fa-solid fa-phone"></i><a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a></li>
+        <li><i class="fa-solid fa-envelope"></i><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>
+        <li><i class="fa-solid fa-clock"></i><span>${esc(S.hours)}</span></li></ul></div>
+    </div>
+    <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(S.name)}. GSTIN ${esc(S.gstin)}</span>
+    <span>Demo website with sample data. Licence numbers, names and prices are placeholders.</span></div>
+  </div></footer>`;
+
+  /* ---------- Shared UI ---------- */
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box">
+      <div class="modal-hd"><h3 id="modalTitle"></h3><button class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-bd" id="modalBody"></div></div></div>
+    <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span></span></div>`);
+  const modal = $('#modal');
+  const openModal = (title, html) => { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = html; modal.classList.add('open'); document.body.style.overflow = 'hidden'; };
+  const closeModal = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  const toast = msg => { const t = $('#toast'); t.querySelector('span').textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
+
+  // Fill [data-s="key"] with store values
+  $$('[data-s]').forEach(el => { el.textContent = S[el.dataset.s] ?? ''; });
+  $$('[data-today]').forEach(el => { el.textContent = fmtDate(todayStr()); });
+
+  const drawQR = () => $$('[data-qr]').forEach(el => {
+    el.innerHTML = '';
+    const size = +el.dataset.qr || 140;
+    if (window.QRCode) new QRCode(el, { text: S.website, width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    else el.textContent = 'QR unavailable';
+  });
+
+  const avatar = (cls = '') => S.photo
+    ? `<img class="avatar ${cls}" src="${esc(S.photo)}" alt="Photograph of pharmacist ${esc(S.pharmacist)}">`
+    : `<div class="avatar ${cls}" aria-label="Pharmacist photo placeholder"><i class="fa-solid fa-user-doctor"></i></div>`;
+  $$('[data-avatar]').forEach(el => el.outerHTML = avatar(el.dataset.avatar));
+
+  const updateNotice = () => {
+    const last = lastUpdate(DATA), n = daysSince(last), late = n > 7;
+    return `<div class="notice ${late ? 'late' : ''}"><i class="fa-solid ${late ? 'fa-triangle-exclamation' : 'fa-rotate'}"></i>
+      <div><b>Stock last updated on ${esc(fmtDate(last))}</b> <span class="small">(${n === 0 ? 'today' : n + ' day' + (n > 1 ? 's' : '') + ' ago'})</span>
+      <div class="small">Medicine stock is updated every week.${late ? ' Update is overdue.' : ''}</div></div></div>`;
+  };
+  $$('[data-update-notice]').forEach(el => el.innerHTML = updateNotice());
+
+  const statusBadge = m => { const s = stockStatus(m); return `<span class="badge b-${s.key}"><i class="fa-solid ${s.icon}"></i>${s.label}</span>`; };
+
+  const medCard = m => `
+    <button class="med" data-med="${m.id}" aria-label="View ${esc(m.name)}">
+      <div class="med-top"><span class="med-ico"><i class="fa-solid ${catIcon(m.category)}"></i></span>
+        <span style="display:flex;gap:6px">${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : ''}${statusBadge(m)}</span></div>
+      <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.generic)} · ${esc(m.company)}</div></div>
+      <div class="med-foot"><div><span class="price">${money(m.selling)}</span>${m.mrp > m.selling ? `<span class="mrp">${money(m.mrp)}</span>` : ''}</div>
+        <span class="small muted">${esc(m.pack)}</span></div>
+    </button>`;
+
+  const medDetail = m => {
+    const s = stockStatus(m);
+    return `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <span class="badge b-gray"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
+      ${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Prescription required</span>' : '<span class="badge b-ok"><i class="fa-solid fa-check"></i>No prescription needed</span>'}
+      ${statusBadge(m)}</div>
+    <p class="muted" style="margin-bottom:18px">${esc(m.desc || '')}</p>
+    <div class="grid g3" style="margin-bottom:20px">
+      <div class="card" style="padding:16px"><span class="small muted">Our price (PTC)</span><div class="price" style="color:var(--pri)">${money(m.selling)}</div></div>
+      <div class="card" style="padding:16px"><span class="small muted">MRP</span><div class="price">${money(m.mrp)}</div></div>
+      <div class="card" style="padding:16px"><span class="small muted">You save</span><div class="price">${discountPct(m)}%</div></div>
+    </div>
+    <dl class="dl">
+      <dt><i class="fa-solid fa-flask"></i>Salt / generic</dt><dd>${esc(m.generic)}</dd>
+      <dt><i class="fa-solid fa-industry"></i>Manufacturer</dt><dd>${esc(m.company)}</dd>
+      <dt><i class="fa-solid fa-box"></i>Pack size</dt><dd>${esc(m.pack)}</dd>
+      <dt><i class="fa-solid fa-barcode"></i>Batch no.</dt><dd>${esc(m.batch)}</dd>
+      <dt><i class="fa-solid fa-calendar-xmark"></i>Expiry</dt><dd>${esc(fmtDate(m.expiry))}</dd>
+      ${S.showPtr ? `<dt><i class="fa-solid fa-tag"></i>PTR</dt><dd>${money(m.purchase)}</dd>` : ''}
+      <dt><i class="fa-solid fa-percent"></i>GST</dt><dd>${m.gst}% (included)</dd>
+      <dt><i class="fa-solid fa-warehouse"></i>Availability</dt><dd>${m.stock > 0 ? m.stock + ' packs in store' : 'Currently out of stock'}</dd>
+    </dl>
+    <div class="btn-row" style="margin-top:22px">
+      <a class="btn" href="https://wa.me/${esc(S.whatsapp)}?text=${encodeURIComponent('Hi, is ' + m.name + ' available?')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>Enquire on WhatsApp</a>
+      <a class="btn ghost" href="tel:${esc(S.phone.replace(/\s/g, ''))}"><i class="fa-solid fa-phone"></i>${esc(S.phone)}</a>
+    </div>
+    <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Information only, not medical advice. ${s.key === 'out' ? 'Call the store to check restock date.' : ''}</p>`;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-med]');
+    if (!b) return;
+    const m = DATA.meds.find(x => x.id === +b.dataset.med);
+    if (m) openModal(m.name, medDetail(m));
+  });
+
+  const cats = () => [...new Set(DATA.meds.map(m => m.category))].sort();
+  const match = (m, q) => !q || (m.name + ' ' + m.generic + ' ' + m.company + ' ' + m.category).toLowerCase().includes(q.toLowerCase());
+
+  /* ---------- Page: Home ---------- */
+  if (page === 'home') {
+    $('#heroSearch').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = $('#heroQ').value.trim();
+      location.href = 'medicines.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    });
+    $('#catGrid').innerHTML = cats().map(c => {
+      const n = DATA.meds.filter(m => m.category === c).length;
+      return `<a class="cat" href="medicines.html?cat=${encodeURIComponent(c)}"><i class="fa-solid ${catIcon(c)}"></i><b>${esc(c)}</b><span>${n} medicine${n > 1 ? 's' : ''}</span></a>`;
+    }).join('');
+    $('#featured').innerHTML = DATA.meds.filter(m => m.stock > 0).slice(0, 8).map(medCard).join('');
+    $('#medCount').textContent = DATA.meds.length;
+  }
+
+  /* ---------- Page: Medicines ---------- */
+  if (page === 'medicines') {
+    const params = new URLSearchParams(location.search);
+    let q = params.get('q') || '', cat = params.get('cat') || '', sort = 'name', avail = '';
+    $('#q').value = q;
+    const chips = $('#chips');
+    const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
+    const draw = () => {
+      let list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat) && (!avail || (avail === 'in' ? m.stock > 0 : avail === 'rx' ? m.rx : !m.rx)));
+      list.sort(sort === 'low' ? (a, b) => a.selling - b.selling : sort === 'high' ? (a, b) => b.selling - a.selling : sort === 'disc' ? (a, b) => discountPct(b) - discountPct(a) : (a, b) => a.name.localeCompare(b.name));
+      $('#resultCount').textContent = `${list.length} of ${DATA.meds.length} medicines`;
+      $('#medGrid').innerHTML = list.length ? list.map(medCard).join('') : `<div class="empty card" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No medicine found. Try another name or category, or call ${esc(S.phone)}.</div>`;
+    };
+    chips.addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; cat = c.dataset.cat; drawChips(); draw(); });
+    $('#q').addEventListener('input', e => { q = e.target.value; draw(); });
+    $('#sort').addEventListener('change', e => { sort = e.target.value; draw(); });
+    $('#avail').addEventListener('change', e => { avail = e.target.value; draw(); });
+    drawChips(); draw();
+    const id = +params.get('id'); const m = DATA.meds.find(x => x.id === id); if (m) openModal(m.name, medDetail(m));
+  }
+
+  /* ---------- Page: Rate list ---------- */
+  if (page === 'rates') {
+    let q = '', cat = '';
+    $('#rcat').innerHTML = '<option value="">All categories</option>' + cats().map(c => `<option>${esc(c)}</option>`).join('');
+    const p = S.showPtr;
+    $('#ptrNote').textContent = p ? 'PTR = Price to Retailer (purchase rate). PTC = Price to Customer (our selling rate).' : 'Selling rate is the price you pay at the counter.';
+    const draw = () => {
+      const list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat)).sort((a, b) => a.name.localeCompare(b.name));
+      $('#rateTable').innerHTML = `<table><thead><tr><th>#</th><th>Medicine</th><th>Pack</th><th class="num">MRP</th>${p ? '<th class="num">PTR</th>' : ''}<th class="num">${p ? 'PTC (Selling)' : 'Selling rate'}</th><th class="num">Discount</th><th class="num">GST</th><th>Availability</th></tr></thead>
+      <tbody>${list.map((m, i) => `<tr><td class="muted">${i + 1}</td><td><a href="medicines.html?id=${m.id}"><b>${esc(m.name)}</b></a>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)}</span></td><td class="nowrap">${esc(m.pack)}</td><td class="num">${money(m.mrp)}</td>${p ? `<td class="num">${money(m.purchase)}</td>` : ''}<td class="num"><b>${money(m.selling)}</b></td><td class="num">${discountPct(m)}%</td><td class="num">${m.gst}%</td><td>${statusBadge(m)}</td></tr>`).join('')}</tbody></table>
+      ${list.length ? '' : '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>No medicine matches.</div>'}`;
+    };
+    $('#rq').addEventListener('input', e => { q = e.target.value; draw(); });
+    $('#rcat').addEventListener('change', e => { cat = e.target.value; draw(); });
+    $('#printBtn').addEventListener('click', () => window.print());
+    draw();
+  }
+
+  /* ---------- Legal pages: highlight TOC ---------- */
+  if (page === 'privacy' || page === 'terms') {
+    const links = $$('.toc a');
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) links.forEach(a => a.style.color = a.getAttribute('href') === '#' + en.target.id ? 'var(--pri)' : '');
+    }), { rootMargin: '-30% 0px -60% 0px' });
+    $$('.legal h2[id]').forEach(h => io.observe(h));
+  }
+
+  drawQR();
+  window.SITE = { toast };
+})();

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Rate List | Sanjeevani Medical Store</title>
+<meta name="description" content="Medicine rate list of Sanjeevani Medical Store with MRP, PTR, PTC selling rate, discount and availability.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="rates">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-hd">
+    <div class="container">
+      <div class="crumb"><a href="index.html">Home</a><i class="fa-solid fa-chevron-right" style="font-size:10px"></i>Rate list</div>
+      <h1>Medicine rate list</h1>
+      <p>All prices in Indian Rupees, inclusive of GST. No medicine is sold above its printed MRP. <span id="ptrNote"></span></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px">
+    <div class="container">
+      <div data-update-notice style="margin-bottom:24px"></div>
+      <div class="toolbar">
+        <div class="grow"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="rq" type="search" placeholder="Search rate list" aria-label="Search rate list"></div>
+        <select class="select" id="rcat" aria-label="Category"></select>
+        <button class="btn ghost" id="printBtn"><i class="fa-solid fa-print"></i>Print</button>
+      </div>
+      <div class="table-wrap" id="rateTable"></div>
+      <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Sample prices for demo. Prices may change as per manufacturer or NPPA revision.</p>
+
+      <div class="grid g3" style="margin-top:36px">
+        <div class="card"><div class="feature"><span class="fi"><i class="fa-solid fa-tag"></i></span><div><h3>MRP</h3><p>Maximum Retail Price printed on the pack, including all taxes.</p></div></div></div>
+        <div class="card"><div class="feature"><span class="fi"><i class="fa-solid fa-truck-ramp-box"></i></span><div><h3>PTR</h3><p>Price to Retailer: the rate at which the store buys from the distributor.</p></div></div></div>
+        <div class="card"><div class="feature"><span class="fi"><i class="fa-solid fa-hand-holding-medical"></i></span><div><h3>PTC</h3><p>Price to Customer: the rate you pay at our counter.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

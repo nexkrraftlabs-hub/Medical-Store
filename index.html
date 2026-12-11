@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Sanjeevani Medical Store | Licensed Pharmacy in Lucknow</title>
+<meta name="description" content="Sanjeevani Medical Store - licensed retail pharmacy in Hazratganj, Lucknow. Drug licence, registered pharmacist details, weekly updated medicine stock and rate list.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+<div id="site-header"></div>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-circle-check"></i>Licensed by Drug Controller, Uttar Pradesh</span>
+        <h1>Genuine medicines, honest prices, a pharmacist you can trust.</h1>
+        <p class="lead"><span data-s="name"></span> is a licensed retail pharmacy in Hazratganj, Lucknow. Check medicine availability and prices before you visit.</p>
+        <form class="search" id="heroSearch" role="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="heroQ" type="search" placeholder="Search medicine, salt or company" aria-label="Search medicines">
+          <button class="btn">Search</button>
+        </form>
+        <div class="hero-meta">
+          <span><i class="fa-solid fa-pills"></i><b id="medCount"></b>&nbsp;medicines listed</span>
+          <span><i class="fa-solid fa-clock"></i><span data-s="hours"></span></span>
+          <span><i class="fa-solid fa-phone"></i><span data-s="phone"></span></span>
+        </div>
+      </div>
+
+      <!-- Verified licence card -->
+      <div class="vcard" aria-label="Pharmacy licence details">
+        <div class="vcard-top">
+          <div><b data-s="name"></b><br><span data-s="type"></span></div>
+          <i class="fa-solid fa-shield-halved" style="font-size:26px"></i>
+        </div>
+        <div class="vcard-body">
+          <div>
+            <div class="vrow"><small>Drug Licence 20B</small><b data-s="lic20"></b></div>
+            <div class="vrow"><small>Drug Licence 21B</small><b data-s="lic21"></b></div>
+            <div class="vrow"><small>Licence holder</small><b data-s="holder"></b></div>
+            <div class="vrow"><small>GSTIN</small><b data-s="gstin"></b></div>
+          </div>
+          <div style="text-align:center"><div class="qr" data-qr="112"></div><div class="small muted" style="margin-top:6px">Scan to visit</div></div>
+        </div>
+        <div class="vcard-foot">
+          <span data-avatar=""></span>
+          <div><b data-s="pharmacist"></b> <span class="small muted">(<span data-s="qualification"></span>)</span><div class="small muted">Reg. no. <span data-s="regNo"></span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" style="padding-top:20px">
+    <div class="container">
+      <div data-update-notice style="margin-bottom:36px"></div>
+      <div class="grid g4">
+        <div class="feature"><span class="fi"><i class="fa-solid fa-certificate"></i></span><div><h3>Licensed pharmacy</h3><p>Valid 20B and 21B drug licences displayed openly.</p></div></div>
+        <div class="feature"><span class="fi"><i class="fa-solid fa-user-doctor"></i></span><div><h3>Registered pharmacist</h3><p>Every sale is supervised by a registered pharmacist.</p></div></div>
+        <div class="feature"><span class="fi"><i class="fa-solid fa-indian-rupee-sign"></i></span><div><h3>Never above MRP</h3><p>Transparent rate list with discounts on most medicines.</p></div></div>
+        <div class="feature"><span class="fi"><i class="fa-solid fa-rotate"></i></span><div><h3>Weekly stock update</h3><p>Stock and availability refreshed every week.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section soft">
+    <div class="container">
+      <div class="sec-head"><div><h2>Shop by category</h2><p>Browse medicines by health need.</p></div><a href="medicines.html" class="btn ghost">All medicines <i class="fa-solid fa-arrow-right"></i></a></div>
+      <div class="grid auto" id="catGrid" style="grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))"></div>
+    </div>
+  </section>
+
+  <!-- Featured medicines -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head"><div><h2>Available medicines</h2><p>Tap any medicine to see price, batch, expiry and availability.</p></div><a href="rate-list.html" class="btn ghost"><i class="fa-solid fa-tags"></i>Full rate list</a></div>
+      <div class="grid auto" id="featured"></div>
+      <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Sample medicines and prices for demo.</p>
+    </div>
+  </section>
+
+  <!-- Licence & pharmacist -->
+  <section class="section soft" id="licence">
+    <div class="container">
+      <div class="sec-head"><div><h2>Licence and pharmacist details</h2><p>Displayed as required for retail pharmacies in Uttar Pradesh.</p></div></div>
+      <div class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)" id="licGrid">
+        <div class="card">
+          <dl class="dl">
+            <dt><i class="fa-solid fa-store"></i>Pharmacy name</dt><dd data-s="name"></dd>
+            <dt><i class="fa-solid fa-hospital"></i>Pharmacy type</dt><dd data-s="type"></dd>
+            <dt><i class="fa-solid fa-certificate"></i>Drug licence 20B</dt><dd data-s="lic20"></dd>
+            <dt><i class="fa-solid fa-certificate"></i>Drug licence 21B</dt><dd data-s="lic21"></dd>
+            <dt><i class="fa-solid fa-user-tie"></i>Licence holder</dt><dd data-s="holder"></dd>
+            <dt><i class="fa-solid fa-location-dot"></i>Licensed premises</dt><dd data-s="address"></dd>
+            <dt><i class="fa-solid fa-receipt"></i>GSTIN</dt><dd data-s="gstin"></dd>
+            <dt><i class="fa-solid fa-globe"></i>Website</dt><dd data-s="website"></dd>
+          </dl>
+        </div>
+        <div class="card" style="display:grid;gap:20px;align-content:start">
+          <div style="display:flex;gap:18px;align-items:center">
+            <span data-avatar="lg"></span>
+            <div><span class="small muted">Registered pharmacist</span><h3 data-s="pharmacist" style="font-size:20px"></h3><div class="muted" data-s="qualification"></div><div class="small" style="margin-top:6px">Reg. no. <b data-s="regNo"></b></div></div>
+          </div>
+          <div style="display:flex;gap:18px;align-items:center;padding-top:20px;border-top:1px solid var(--line)">
+            <div class="qr" data-qr="120"></div>
+            <div><b>Website QR code</b><p class="small muted" style="margin-top:4px">Scan to open this website. Also displayed at the shop counter.</p></div>
+          </div>
+        </div>
+      </div>
+      <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Sample licence data for demo.</p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section">
+    <div class="container">
+      <div class="grid g3">
+        <div class="feature"><span class="fi"><i class="fa-solid fa-location-dot"></i></span><div><h3>Visit us</h3><p data-s="address"></p></div></div>
+        <div class="feature"><span class="fi"><i class="fa-solid fa-phone"></i></span><div><h3>Call or WhatsApp</h3><p data-s="phone"></p></div></div>
+        <div class="feature"><span class="fi"><i class="fa-solid fa-clock"></i></span><div><h3>Opening hours</h3><p data-s="hours"></p></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<style>@media(max-width:860px){#licGrid{grid-template-columns:minmax(0,1fr)!important}}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
