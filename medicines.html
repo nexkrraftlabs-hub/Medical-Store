@@ -42,10 +42,18 @@
           <option value="high">Price: High to low</option>
           <option value="disc">Highest discount</option>
         </select>
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button type="button" id="viewGridBtn" class="active" data-view="grid"><i class="fa-solid fa-grip"></i>Cards</button>
+          <button type="button" id="viewTableBtn" data-view="table"><i class="fa-solid fa-table-list"></i>Table</button>
+        </div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="small muted" id="resultCount" style="margin-bottom:14px"></p>
+      <div class="table-hint">
+        <span class="small muted" id="resultCount"></span>
+        <span class="small"><i class="fa-solid fa-hand-pointer"></i>Click any card or table row to view full details</span>
+      </div>
       <div class="grid auto" id="medGrid"></div>
+      <div class="table-wrap" id="medTableWrap" style="display:none"></div>
       <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Information only, not medical advice. Consult your doctor before taking any medicine.</p>
     </div>
   </section>

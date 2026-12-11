@@ -3,7 +3,7 @@
    Data browser ke localStorage mein save hota hai.
    Real deployment mein isse API / database (e.g. Cloudflare D1) se replace karein.
    ========================================================== */
-const DB_KEY = 'sanjeevani_store_v2';
+const DB_KEY = 'sanjeevani_store_v3';
 const LOW_STOCK = 15;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -12,23 +12,127 @@ const todayStr = () => ymd(new Date());
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 
 const SEED_MEDS = [
-  // id, name, generic, company, category, pack, batch, expiry, stock, mrp, purchase(PTR), selling(PTC), gst, rx, description
-  [1, 'Paracetamol 650 mg Tablet', 'Paracetamol', 'Avadh Pharma', 'Fever & Pain', 'Strip of 15', 'AP2611', '2027-09', 240, 34, 22.5, 30, 12, 0, 'Used for relief of fever and mild to moderate pain such as headache and body ache.'],
-  [2, 'Azithromycin 500 mg Tablet', 'Azithromycin', 'Ganga Lifesciences', 'Antibiotic', 'Strip of 3', 'GL7720', '2027-03', 60, 120, 78, 108, 12, 1, 'Antibiotic used for bacterial infections. Take only on a doctor\'s prescription.'],
-  [3, 'Amoxicillin + Clavulanate 625 Tablet', 'Amoxycillin + Clavulanic acid', 'Ganga Lifesciences', 'Antibiotic', 'Strip of 10', 'GL7741', '2027-01', 8, 210, 141, 189, 12, 1, 'Combination antibiotic for respiratory, ear and skin infections.'],
-  [4, 'Metformin 500 mg SR Tablet', 'Metformin', 'Kashi Remedies', 'Diabetes', 'Strip of 15', 'KR1102', '2027-11', 180, 45, 27, 40, 12, 1, 'Helps control blood sugar in type 2 diabetes.'],
-  [5, 'Glimepiride 2 mg Tablet', 'Glimepiride', 'Kashi Remedies', 'Diabetes', 'Strip of 10', 'KR1150', '2027-06', 90, 98, 61, 88, 12, 1, 'Oral medicine to lower blood sugar in type 2 diabetes.'],
-  [6, 'Amlodipine 5 mg Tablet', 'Amlodipine', 'Avadh Pharma', 'Heart & BP', 'Strip of 10', 'AP2690', '2028-02', 150, 32, 18, 28, 12, 1, 'Used to treat high blood pressure and chest pain (angina).'],
-  [7, 'Telmisartan 40 mg Tablet', 'Telmisartan', 'Avadh Pharma', 'Heart & BP', 'Strip of 10', 'AP2702', '2027-05', 0, 78, 47, 70, 12, 1, 'Used to treat high blood pressure.'],
-  [8, 'Pantoprazole 40 mg Tablet', 'Pantoprazole', 'Ganga Lifesciences', 'Stomach Care', 'Strip of 15', 'GL7801', '2027-08', 200, 155, 92, 139, 12, 1, 'Reduces stomach acid; used for acidity and reflux.'],
-  [9, 'ORS Powder Orange 21 g', 'Oral rehydration salts', 'Sarayu Health', 'Stomach Care', 'Sachet 21 g', 'SH0450', '2027-02', 300, 22, 13.5, 20, 12, 0, 'Restores fluids and salts lost due to diarrhoea or dehydration.'],
-  [10, 'Vitamin D3 60000 IU Capsule', 'Cholecalciferol', 'Sarayu Health', 'Vitamins', 'Strip of 4', 'SH0512', '2027-04', 75, 130, 79, 117, 12, 0, 'Vitamin D supplement for deficiency, usually taken weekly.'],
-  [11, 'Multivitamin with Zinc Tablet', 'Multivitamin + Zinc', 'Kashi Remedies', 'Vitamins', 'Bottle of 30', 'KR1188', '2027-12', 40, 199, 118, 179, 18, 0, 'Daily multivitamin and mineral supplement.'],
-  [12, 'Cetirizine 10 mg Tablet', 'Cetirizine', 'Avadh Pharma', 'Allergy', 'Strip of 10', 'AP2733', '2027-01', 12, 24, 13, 21, 12, 0, 'Relieves sneezing, runny nose and itching due to allergy.'],
-  [13, 'Clotrimazole 1% Cream 15 g', 'Clotrimazole', 'Sarayu Health', 'Skin Care', 'Tube 15 g', 'SH0577', '2027-07', 55, 68, 41, 61, 12, 0, 'Antifungal cream for skin fungal infections.'],
-  [14, 'Antiseptic Liquid 100 ml', 'Chloroxylenol', 'Sarayu Health', 'First Aid', 'Bottle 100 ml', 'SH0601', '2028-01', 70, 62, 40, 58, 18, 0, 'Antiseptic for cuts, wounds and personal hygiene.'],
-  [15, 'Insulin Glargine 100 IU/ml Pen', 'Insulin glargine', 'Ganga Lifesciences', 'Diabetes', '3 ml pen', 'GL7900', '2027-02', 6, 760, 560, 699, 5, 1, 'Long-acting insulin. Store in refrigerator (2-8 °C).'],
-  [16, 'Ibuprofen 400 mg Tablet', 'Ibuprofen', 'Avadh Pharma', 'Fever & Pain', 'Strip of 15', 'AP2655', '2027-01', 120, 28, 16, 25, 12, 0, 'Pain reliever and anti-inflammatory for pain and swelling.']
+  // id, name, generic, company, category, pack, batch, expiry, stock, mrp, purchase(PTR), selling(PTC), gst, rx, description, image, dosage, storage, caution
+  [1, 'Paracetamol 650 mg Tablet', 'Paracetamol IP 650 mg', 'Avadh Pharma', 'Fever & Pain', 'Strip of 15', 'AP2611', '2027-09', 240, 34, 22.5, 30, 12, 0,
+    'Effective antipyretic and analgesic used for relief of high fever, headache, toothache, and body ache.',
+    'images/med-01-paracetamol.jpg',
+    '1 tablet after food every 6–8 hours as needed (max 4 tablets in 24 hours).',
+    'Store in a cool, dry place below 30°C away from direct sunlight.',
+    'Avoid exceeding 4 g/day. Consult a doctor if you have liver conditions.'],
+  [2, 'Azithromycin 500 mg Tablet', 'Azithromycin IP 500 mg', 'Ganga Lifesciences', 'Antibiotic', 'Strip of 3', 'GL7720', '2027-03', 60, 120, 78, 108, 12, 1,
+    'Broad-spectrum macrolide antibiotic used for bacterial respiratory, throat, ear, and skin infections.',
+    'images/med-02-azithromycin.jpg',
+    'Once daily for 3 days or strictly as prescribed by a registered physician.',
+    'Keep in original blister strip below 25°C, protected from moisture.',
+    'Schedule H drug. Complete the full prescribed course even if symptoms improve.'],
+  [3, 'Amoxicillin + Clavulanate 625 Tablet', 'Amoxycillin 500 mg + Clavulanic Acid 125 mg', 'Ganga Lifesciences', 'Antibiotic', 'Strip of 10', 'GL7741', '2027-01', 8, 210, 141, 189, 12, 1,
+    'Combination penicillin antibiotic prescribed for sinus, ear, urinary, dental, and respiratory tract infections.',
+    'images/med-03-amoxicillin.jpg',
+    '1 tablet twice daily at the start of a meal to enhance absorption and reduce stomach upset.',
+    'Store below 25°C in a dry place; protect from humidity.',
+    'Inform pharmacist of any penicillin allergy before purchase. Prescription mandatory.'],
+  [4, 'Metformin 500 mg SR Tablet', 'Metformin Hydrochloride 500 mg (Sustained Release)', 'Kashi Remedies', 'Diabetes', 'Strip of 15', 'KR1102', '2027-11', 180, 45, 27, 40, 12, 1,
+    'First-line oral anti-diabetic medicine that improves insulin sensitivity and controls fasting blood glucose.',
+    'images/med-04-metformin.jpg',
+    'Swallow whole with evening meal; do not crush or chew sustained-release tablets.',
+    'Store at room temperature below 30°C in a dry cabinet.',
+    'Monitor blood sugar regularly. Consult doctor if experiencing severe fatigue or nausea.'],
+  [5, 'Glimepiride 2 mg Tablet', 'Glimepiride IP 2 mg', 'Kashi Remedies', 'Diabetes', 'Strip of 10', 'KR1150', '2027-06', 90, 98, 61, 88, 12, 1,
+    'Oral sulfonylurea medication that stimulates insulin release to manage blood sugar in type 2 diabetes.',
+    'images/med-05-glimepiride.svg',
+    '1 tablet daily before or with breakfast, as directed by your physician.',
+    'Store below 30°C away from heat and moisture.',
+    'Do not skip meals after taking this medicine to avoid low blood sugar (hypoglycaemia).'],
+  [6, 'Amlodipine 5 mg Tablet', 'Amlodipine Besilate 5 mg', 'Avadh Pharma', 'Heart & BP', 'Strip of 10', 'AP2690', '2028-02', 150, 32, 18, 28, 12, 1,
+    'Calcium channel blocker used to manage hypertension (high blood pressure) and prevent chest angina.',
+    'images/med-06-amlodipine.jpg',
+    '1 tablet once daily at the same time each day, with or without food.',
+    'Keep in original blister pack at room temperature below 30°C.',
+    'Do not stop suddenly without medical advice. May cause mild ankle swelling in some patients.'],
+  [7, 'Telmisartan 40 mg Tablet', 'Telmisartan IP 40 mg', 'Avadh Pharma', 'Heart & BP', 'Strip of 10', 'AP2702', '2027-05', 0, 78, 47, 70, 12, 1,
+    'Angiotensin II receptor blocker (ARB) for consistent 24-hour blood pressure control and cardiovascular protection.',
+    'images/med-07-telmisartan.svg',
+    '1 tablet once daily, preferably at the same time every morning.',
+    'Store in moisture-resistant foil strip below 30°C; remove tablet only when ready to take.',
+    'Not recommended during pregnancy. Call the store to verify fresh stock arrival.'],
+  [8, 'Pantoprazole 40 mg Tablet', 'Pantoprazole Sodium 40 mg (Gastro-resistant)', 'Ganga Lifesciences', 'Stomach Care', 'Strip of 15', 'GL7801', '2027-08', 200, 155, 92, 139, 12, 1,
+    'Proton pump inhibitor that reduces excess stomach acid; treats acidity, GERD, heartburn, and gastric ulcers.',
+    'images/med-08-pantoprazole.svg',
+    '1 tablet daily on an empty stomach 30–45 minutes before breakfast.',
+    'Store below 25°C away from moisture and direct light.',
+    'Swallow tablet whole; do not crush enteric coating.'],
+  [9, 'ORS Powder Orange 21 g', 'WHO Formula Oral Rehydration Salts', 'Sarayu Health', 'Stomach Care', 'Sachet 21 g', 'SH0450', '2027-02', 300, 22, 13.5, 20, 12, 0,
+    'Balanced electrolyte and glucose powder to quickly restore fluids and salts during dehydration or heat exhaustion.',
+    'images/med-09-ors.jpg',
+    'Dissolve the entire 21 g sachet in 1 litre of clean drinking water. Consume within 24 hours.',
+    'Keep sachets sealed in a cool, dry place below 30°C.',
+    'Do not boil the solution after mixing. Use clean, safe drinking water only.'],
+  [10, 'Vitamin D3 60000 IU Capsule', 'Cholecalciferol 60000 IU Softgel', 'Sarayu Health', 'Vitamins', 'Strip of 4', 'SH0512', '2027-04', 75, 130, 79, 117, 12, 0,
+    'High-potency Vitamin D3 softgel supplement supporting bone density, calcium absorption, and immune strength.',
+    'images/med-10-vitamind3.svg',
+    '1 softgel capsule once a week after a main meal, or as advised by your doctor.',
+    'Store below 25°C in a dry place away from heat so softgels do not stick.',
+    'Avoid taking multiple high-dose Vitamin D supplements concurrently without testing levels.'],
+  [11, 'Multivitamin with Zinc Tablet', 'Essential Vitamins + Zinc + Minerals', 'Kashi Remedies', 'Vitamins', 'Bottle of 30', 'KR1188', '2027-12', 40, 199, 118, 179, 18, 0,
+    'Complete daily nutritional formula with B-complex, Vitamin C, Vitamin E, and elemental Zinc for energy and immunity.',
+    'images/med-11-multivitamin.svg',
+    '1 tablet daily after breakfast or lunch with a full glass of water.',
+    'Keep bottle tightly capped in a cool, dry shelf below 30°C.',
+    'Nutritional supplement. Keep out of reach of young children.'],
+  [12, 'Cetirizine 10 mg Tablet', 'Cetirizine Hydrochloride 10 mg', 'Avadh Pharma', 'Allergy', 'Strip of 10', 'AP2733', '2027-01', 12, 24, 13, 21, 12, 0,
+    'Fast-acting second-generation antihistamine that relieves sneezing, watery eyes, runny nose, and skin hives.',
+    'images/med-12-cetirizine.svg',
+    '1 tablet once daily, preferably in the evening.',
+    'Store in a dry place below 30°C.',
+    'May cause mild drowsiness in some individuals; exercise caution while driving.'],
+  [13, 'Clotrimazole 1% Cream 15 g', 'Clotrimazole IP 1% w/w', 'Sarayu Health', 'Skin Care', 'Tube 15 g', 'SH0577', '2027-07', 55, 68, 41, 61, 12, 0,
+    'Topical broad-spectrum antifungal cream for ringworm, athlete’s foot, and skin fungal infections.',
+    'images/med-13-clotrimazole.jpg',
+    'Clean and dry the affected area, then apply a thin layer gently 2 times daily for 2–4 weeks.',
+    'Keep tube cap tightly closed below 25°C; do not freeze.',
+    'For external use only. Avoid contact with eyes.'],
+  [14, 'Antiseptic Liquid 100 ml', 'Chloroxylenol 4.8% w/v', 'Sarayu Health', 'First Aid', 'Bottle 100 ml', 'SH0601', '2028-01', 70, 62, 40, 58, 18, 0,
+    'Trusted first-aid antiseptic solution for disinfecting minor cuts, grazes, insect bites, and household surfaces.',
+    'images/med-14-antiseptic.svg',
+    'Dilute 1 part antiseptic liquid in 20 parts clean water before cleansing wounds.',
+    'Store tightly capped below 30°C away from open flames.',
+    'For external use only. Do not apply undiluted on sensitive skin or deep wounds.'],
+  [15, 'Insulin Glargine 100 IU/ml Pen', 'Recombinant Insulin Glargine 100 IU/ml', 'Ganga Lifesciences', 'Diabetes', '3 ml prefilled pen', 'GL7900', '2027-02', 6, 760, 560, 699, 5, 1,
+    'Long-acting basal insulin analog providing steady 24-hour blood glucose control for diabetes management.',
+    'images/med-15-insulin.svg',
+    'Administer subcutaneously once daily at the same time, strictly per endocrinologist dose chart.',
+    'COLD CHAIN: Refrigerate unopened pens at 2–8°C. Do NOT freeze.',
+    'Cold-chain item — bring insulated ice pack when collecting from store. Non-returnable.'],
+  [16, 'Ibuprofen 400 mg Tablet', 'Ibuprofen IP 400 mg', 'Avadh Pharma', 'Fever & Pain', 'Strip of 15', 'AP2655', '2027-01', 120, 28, 16, 25, 12, 0,
+    'Non-steroidal anti-inflammatory (NSAID) tablet for muscle pain, joint stiffness, dental pain, and fever.',
+    'images/med-16-ibuprofen.jpg',
+    '1 tablet every 8 hours with food or milk to protect the stomach.',
+    'Store below 30°C in a dry place.',
+    'Avoid on an empty stomach. Not advised for patients with gastric ulcers or kidney disease.'],
+  [17, 'Dextromethorphan Cough Syrup 100 ml', 'Dextromethorphan HBr 10 mg + CPM 2 mg / 5 ml', 'Sarayu Health', 'Cold & Cough', 'Bottle 100 ml', 'SH0640', '2027-10', 85, 118, 72, 105, 12, 0,
+    'Sugar-free soothing cough suppressant syrup for dry, irritating cough and allergic throat tickle.',
+    'images/med-17-cough-syrup.jpg',
+    'Shake well before use. Adults: 10 ml (using dosing cup) 2–3 times daily.',
+    'Keep bottle tightly sealed at room temperature below 25°C.',
+    'May cause mild sleepiness; avoid alcohol while taking this syrup.'],
+  [18, 'Salbutamol 100 mcg Inhaler', 'Salbutamol Sulphate 100 mcg/actuation MDI', 'Ganga Lifesciences', 'Respiratory', '200 MD Inhaler', 'GL7955', '2027-09', 34, 165, 108, 148, 12, 1,
+    'Fast-acting bronchodilator metered-dose inhaler (MDI) for rapid relief of bronchospasm, wheezing, and asthma.',
+    'images/med-18-inhaler.svg',
+    '1–2 puffs as needed for breathlessness, or as directed by your pulmonologist.',
+    'Pressurised canister: store below 30°C away from heat, frost, and direct sunlight.',
+    'Rinse mouth after use if prescribed alongside steroid inhalers. Prescription required.'],
+  [19, 'Carboxymethylcellulose Eye Drops 10 ml', 'Carboxymethylcellulose Sodium 0.5% w/v', 'Kashi Remedies', 'Eye Care', 'Dropper 10 ml', 'KR1220', '2027-08', 64, 145, 86, 128, 12, 0,
+    'Sterile lubricating artificial tear drops that soothe dry eyes, screen strain, burning, and dust irritation.',
+    'images/med-19-eye-drops.svg',
+    'Instill 1–2 drops in the affected eye(s) 3–4 times daily or whenever dryness occurs.',
+    'Store below 25°C. Use within 30 days of opening the sterile dropper seal.',
+    'Do not touch the dropper tip to any surface or eye to maintain sterility.'],
+  [20, 'Diclofenac Pain Relief Gel 30 g', 'Diclofenac Diethylamine 1.16% + Menthol', 'Avadh Pharma', 'Fever & Pain', 'Tube 30 g', 'AP2788', '2027-11', 95, 110, 66, 96, 12, 0,
+    'Fast-absorbing topical analgesic gel with cooling menthol for sprains, backache, knee pain, and neck stiffness.',
+    'images/med-20-pain-gel.jpg',
+    'Apply a thin layer gently over painful joints or muscles 3–4 times daily without vigorous rubbing.',
+    'Keep tube tightly capped below 30°C; do not freeze.',
+    'External use only. Do not apply on broken skin or open wounds.']
 ];
 
 
@@ -98,10 +202,11 @@ const DEFAULT_DATA = () => ({
   },
   meds: SEED_MEDS.map(r => ({
     id: r[0], name: r[1], generic: r[2], company: r[3], category: r[4], pack: r[5], batch: r[6],
-    expiry: r[7], stock: r[8], mrp: r[9], purchase: r[10], selling: r[11], gst: r[12], rx: !!r[13], desc: r[14]
+    expiry: r[7], stock: r[8], mrp: r[9], purchase: r[10], selling: r[11], gst: r[12], rx: !!r[13],
+    desc: r[14], image: r[15], dosage: r[16], storage: r[17], caution: r[18]
   })),
   stockLog: [daysAgo(9), daysAgo(2)],
-  nextId: 17,
+  nextId: 21,
   about: {
     established: '2012',
     intro: 'Sanjeevani Medical Store has served families in Hazratganj, Lucknow since 2012. What started as a small neighbourhood chemist is today a fully licensed retail pharmacy with a registered pharmacist on duty, a wide range of medicines and transparent, MRP-compliant pricing.',
@@ -125,6 +230,8 @@ const DEFAULT_DATA = () => ({
   messages: []
 });
 
+const SEED_BY_ID = Object.fromEntries(DEFAULT_DATA().meds.map(m => [m.id, m]));
+
 const DB = {
   load() {
     try {
@@ -132,6 +239,10 @@ const DB = {
       if (d && d.store && Array.isArray(d.meds)) {
         const def = DEFAULT_DATA();
         Object.keys(def).forEach(k => { if (d[k] === undefined) d[k] = def[k]; });
+        d.meds = d.meds.map(m => {
+          const seed = SEED_BY_ID[m.id];
+          return seed ? { ...seed, ...m, image: m.image || seed.image, dosage: m.dosage || seed.dosage, storage: m.storage || seed.storage, caution: m.caution || seed.caution } : m;
+        });
         if (Array.isArray(d.reviews)) d.reviews = d.reviews.filter(r => !r.sample); // remove old demo reviews
         return d;
       }
@@ -162,12 +273,14 @@ const lastUpdate = d => d.stockLog[d.stockLog.length - 1] || todayStr();
 const CAT_ICONS = {
   'Fever & Pain': 'fa-temperature-half', 'Antibiotic': 'fa-bacteria', 'Diabetes': 'fa-droplet',
   'Heart & BP': 'fa-heart-pulse', 'Stomach Care': 'fa-capsules', 'Vitamins': 'fa-lemon',
-  'Allergy': 'fa-head-side-cough', 'Skin Care': 'fa-hand-dots', 'First Aid': 'fa-kit-medical'
+  'Allergy': 'fa-head-side-cough', 'Skin Care': 'fa-hand-dots', 'First Aid': 'fa-kit-medical',
+  'Cold & Cough': 'fa-lungs', 'Respiratory': 'fa-wind', 'Eye Care': 'fa-eye'
 };
 const catIcon = c => CAT_ICONS[c] || 'fa-pills';
 const CAT_COLORS = {
   'Fever & Pain': '#ef4444', 'Antibiotic': '#7c3aed', 'Diabetes': '#0284c7', 'Heart & BP': '#e11d48',
-  'Stomach Care': '#d97706', 'Vitamins': '#65a30d', 'Allergy': '#0891b2', 'Skin Care': '#db2777', 'First Aid': '#ea580c'
+  'Stomach Care': '#d97706', 'Vitamins': '#65a30d', 'Allergy': '#0891b2', 'Skin Care': '#db2777', 'First Aid': '#ea580c',
+  'Cold & Cough': '#0f766e', 'Respiratory': '#0284c7', 'Eye Care': '#0891b2'
 };
 const catColor = c => CAT_COLORS[c] || '#0f766e';
 

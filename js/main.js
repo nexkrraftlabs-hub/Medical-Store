@@ -149,32 +149,95 @@
   $$('[data-update-notice]').forEach(el => el.innerHTML = updateNotice());
 
   const statusBadge = m => { const s = stockStatus(m); return `<span class="badge b-${s.key}"><i class="fa-solid ${s.icon}"></i>${s.label}</span>`; };
+  const medImg = m => m.image || 'images/hero-medicines.jpg';
 
   const medCard = m => {
     const d = discountPct(m), c = catColor(m.category);
     return `
-    <button class="med" data-med="${m.id}" aria-label="View ${esc(m.name)}">
-      ${d > 0 ? `<span class="off-pill">${d}% OFF</span>` : ''}
-      <div class="med-top"><span class="med-ico tint" style="--c:${c}"><i class="fa-solid ${catIcon(m.category)}"></i></span></div>
-      <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.generic)} · ${esc(m.company)}</div></div>
-      <div class="tags-row">${statusBadge(m)}${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : ''}<span class="badge b-gray">${esc(m.pack)}</span></div>
-      <div class="med-foot"><div><span class="price">${money(m.selling)}</span>${m.mrp > m.selling ? `<span class="mrp">${money(m.mrp)}</span>` : ''}</div>
-        <span class="go"><i class="fa-solid fa-arrow-right"></i></span></div>
+    <button class="med" data-med="${m.id}" aria-label="View full details for ${esc(m.name)}">
+      <div class="med-img-wrap">
+        <img src="${esc(medImg(m))}" alt="${esc(m.name)} medicine box" loading="lazy">
+        <div class="med-img-badges">
+          <span class="med-img-cat"><i class="fa-solid ${catIcon(m.category)}" style="color:${c}"></i>${esc(m.category)}</span>
+          ${d > 0 ? `<span class="badge b-disc">${d}% OFF</span>` : ''}
+        </div>
+      </div>
+      <div class="med-body">
+        <div class="tags-row">${statusBadge(m)}${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : '<span class="badge b-gray">OTC</span>'}</div>
+        <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.generic)} · ${esc(m.company)} · ${esc(m.pack)}</div></div>
+        <div class="med-foot"><div><span class="price">${money(m.selling)}</span>${m.mrp > m.selling ? `<span class="mrp">${money(m.mrp)}</span>` : ''}</div>
+          <span class="go"><i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
     </button>`;
   };
 
+  const medTableHtml = (list, showPtrCol = false) => {
+    if (!list.length) return '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>No medicine matches.</div>';
+    return `<table class="rt">
+      <thead><tr>
+        <th>Medicine</th>
+        <th>Category</th>
+        <th>Pack</th>
+        <th class="num">MRP</th>
+        ${showPtrCol ? '<th class="num">PTR</th>' : ''}
+        <th class="num">${showPtrCol ? 'PTC (Selling)' : 'Selling rate'}</th>
+        <th class="num">Discount</th>
+        <th class="num">GST</th>
+        <th>Availability</th>
+        <th class="num">Details</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(m => `
+          <tr class="med-row" data-med="${m.id}" tabindex="0" role="button" aria-label="View full details for ${esc(m.name)}">
+            <td>
+              <div class="tbl-med">
+                <img class="tbl-thumb" src="${esc(medImg(m))}" alt="${esc(m.name)}" loading="lazy">
+                <div>
+                  <b>${esc(m.name)}</b>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}
+                  <span class="sub">${esc(m.generic)} · ${esc(m.company)}</span>
+                </div>
+              </div>
+            </td>
+            <td class="nowrap">${esc(m.category)}</td>
+            <td class="nowrap">${esc(m.pack)}</td>
+            <td class="num">${money(m.mrp)}</td>
+            ${showPtrCol ? `<td class="num">${money(m.purchase)}</td>` : ''}
+            <td class="num"><b>${money(m.selling)}</b></td>
+            <td class="num"><span class="badge b-disc">${discountPct(m)}%</span></td>
+            <td class="num">${m.gst}%</td>
+            <td>${statusBadge(m)}</td>
+            <td class="num"><span class="row-view-btn"><i class="fa-solid fa-eye"></i>View</span></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+  };
+
   const medDetail = m => {
-    const s = stockStatus(m);
+    const s = stockStatus(m), disc = discountPct(m);
     return `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <span class="badge b-gray"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
-      ${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Prescription required</span>' : '<span class="badge b-ok"><i class="fa-solid fa-check"></i>No prescription needed</span>'}
-      ${statusBadge(m)}</div>
-    <p class="muted" style="margin-bottom:18px">${esc(m.desc || '')}</p>
-    <div class="pgrid">
-      <div class="card" style="padding:16px"><span class="small muted">Our price (PTC)</span><div class="price" style="color:var(--pri)">${money(m.selling)}</div></div>
-      <div class="card" style="padding:16px"><span class="small muted">MRP</span><div class="price">${money(m.mrp)}</div></div>
-      <div class="card" style="padding:16px"><span class="small muted">You save</span><div class="price">${discountPct(m)}%</div></div>
+    <div class="detail-hero">
+      <div class="detail-img-box">
+        <img src="${esc(medImg(m))}" alt="${esc(m.name)} medicine box">
+        ${disc > 0 ? `<span class="badge b-disc">${disc}% OFF MRP</span>` : ''}
+      </div>
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="badge b-gray"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
+          ${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Prescription required (Rx)</span>' : '<span class="badge b-ok"><i class="fa-solid fa-check"></i>No prescription needed</span>'}
+          ${statusBadge(m)}
+        </div>
+        <p class="muted" style="margin-bottom:14px">${esc(m.desc || '')}</p>
+        <div class="pgrid" style="margin-bottom:0">
+          <div class="card" style="padding:14px"><span class="small muted">Our price (PTC)</span><div class="price" style="color:var(--pri)">${money(m.selling)}</div></div>
+          <div class="card" style="padding:14px"><span class="small muted">MRP</span><div class="price">${money(m.mrp)}</div></div>
+          <div class="card" style="padding:14px"><span class="small muted">You save</span><div class="price" style="color:#15803d">${disc}%</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-clinical">
+      <div class="clinical-pill"><b><i class="fa-solid fa-notes-medical"></i>Usage / Dosage</b><p>${esc(m.dosage || 'Use strictly as directed by your doctor or pharmacist.')}</p></div>
+      <div class="clinical-pill"><b><i class="fa-solid fa-temperature-low"></i>Storage</b><p>${esc(m.storage || 'Store in a cool, dry place below 30°C away from sunlight.')}</p></div>
+      <div class="clinical-pill"><b><i class="fa-solid fa-triangle-exclamation"></i>Caution</b><p>${esc(m.caution || 'Keep out of reach of children. Check expiry date before use.')}</p></div>
     </div>
     <dl class="dl">
       <dt><i class="fa-solid fa-flask"></i>Salt / generic</dt><dd>${esc(m.generic)}</dd>
@@ -192,11 +255,21 @@
     </div>
     <p class="sample-note"><i class="fa-solid fa-circle-info"></i>Information only, not medical advice. ${s.key === 'out' ? 'Call the store to check restock date.' : ''}</p>`;
   };
+  const openMedById = id => {
+    const m = DATA.meds.find(x => x.id === +id);
+    if (m) openModal(m.name, medDetail(m));
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-med]');
     if (!b) return;
-    const m = DATA.meds.find(x => x.id === +b.dataset.med);
-    if (m) openModal(m.name, medDetail(m));
+    openMedById(b.dataset.med);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest('tr[data-med]');
+    if (!row) return;
+    e.preventDefault();
+    openMedById(row.dataset.med);
   });
 
   const cats = () => [...new Set(DATA.meds.map(m => m.category))].sort();
@@ -209,11 +282,26 @@
       const q = $('#heroQ').value.trim();
       location.href = 'medicines.html' + (q ? '?q=' + encodeURIComponent(q) : '');
     });
+    const miniMeds = [1, 2, 17].map(id => DATA.meds.find(m => m.id === id)).filter(Boolean);
+    if ($('#heroMiniStrip')) {
+      $('#heroMiniStrip').innerHTML = miniMeds.map(m => `
+        <button class="hero-mini-card" data-med="${m.id}" aria-label="View ${esc(m.name)}">
+          <img src="${esc(medImg(m))}" alt="${esc(m.name)}">
+          <div style="min-width:0">
+            <b>${esc(m.name)}</b>
+            <span>${money(m.selling)} <small class="muted" style="font-weight:500">${esc(m.pack)}</small></span>
+          </div>
+        </button>`).join('');
+    }
     $('#catGrid').innerHTML = cats().map(c => {
-      const n = DATA.meds.filter(m => m.category === c).length;
-      return `<a class="cat reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}"><span class="ci tint"><i class="fa-solid ${catIcon(c)}"></i></span><i class="fa-solid fa-arrow-right arr"></i><b>${esc(c)}</b><span>${n} medicine${n > 1 ? 's' : ''}</span></a>`;
+      const items = DATA.meds.filter(m => m.category === c);
+      const thumb = items[0] ? medImg(items[0]) : 'images/hero-medicines.jpg';
+      return `<a class="cat reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}"><div class="cat-top"><span class="ci tint"><i class="fa-solid ${catIcon(c)}"></i></span><img class="cat-thumb" src="${esc(thumb)}" alt="${esc(c)}" loading="lazy"></div><i class="fa-solid fa-arrow-right arr"></i><b>${esc(c)}</b><span>${items.length} medicine${items.length > 1 ? 's' : ''}</span></a>`;
     }).join('');
     $('#featured').innerHTML = DATA.meds.filter(m => m.stock > 0).slice(0, 8).map(medCard).join('');
+    if ($('#homeRatePreview')) {
+      $('#homeRatePreview').innerHTML = medTableHtml(DATA.meds.slice(0, 6), S.showPtr);
+    }
     const packs = DATA.meds.reduce((a, m) => a + m.stock, 0);
     const avgDisc = DATA.meds.length ? Math.round(DATA.meds.reduce((a, m) => a + discountPct(m), 0) / DATA.meds.length) : 0;
     $('#sMeds').textContent = DATA.meds.length;
@@ -229,22 +317,36 @@
   /* ---------- Page: Medicines ---------- */
   if (page === 'medicines') {
     const params = new URLSearchParams(location.search);
-    let q = params.get('q') || '', cat = params.get('cat') || '', sort = 'name', avail = '';
+    let q = params.get('q') || '', cat = params.get('cat') || '', sort = 'name', avail = '', view = 'grid';
     $('#q').value = q;
     const chips = $('#chips');
     const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}" style="--c:${c ? catColor(c) : 'var(--mut)'}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
     const draw = () => {
       let list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat) && (!avail || (avail === 'in' ? m.stock > 0 : avail === 'rx' ? m.rx : !m.rx)));
       list.sort(sort === 'low' ? (a, b) => a.selling - b.selling : sort === 'high' ? (a, b) => b.selling - a.selling : sort === 'disc' ? (a, b) => discountPct(b) - discountPct(a) : (a, b) => a.name.localeCompare(b.name));
-      $('#resultCount').textContent = `${list.length} of ${DATA.meds.length} medicines`;
-      $('#medGrid').innerHTML = list.length ? list.map(medCard).join('') : `<div class="empty card" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No medicine found. Try another name or category, or call ${esc(S.phone)}.</div>`;
+      $('#resultCount').textContent = `Showing ${list.length} of ${DATA.meds.length} medicines`;
+      const gridEl = $('#medGrid'), tblEl = $('#medTableWrap');
+      if (view === 'table' && tblEl) {
+        gridEl.style.display = 'none';
+        tblEl.style.display = 'block';
+        tblEl.innerHTML = medTableHtml(list, S.showPtr);
+      } else {
+        if (tblEl) tblEl.style.display = 'none';
+        gridEl.style.display = 'grid';
+        gridEl.innerHTML = list.length ? list.map(medCard).join('') : `<div class="empty card" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i>No medicine found. Try another name or category, or call ${esc(S.phone)}.</div>`;
+      }
     };
     chips.addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; cat = c.dataset.cat; drawChips(); draw(); });
     $('#q').addEventListener('input', e => { q = e.target.value; draw(); });
     $('#sort').addEventListener('change', e => { sort = e.target.value; draw(); });
     $('#avail').addEventListener('change', e => { avail = e.target.value; draw(); });
+    $$('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+      view = btn.dataset.view;
+      $$('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+      draw();
+    }));
     drawChips(); draw();
-    const id = +params.get('id'); const m = DATA.meds.find(x => x.id === id); if (m) openModal(m.name, medDetail(m));
+    const id = +params.get('id'); if (id) openMedById(id);
   }
 
   /* ---------- Page: Rate list ---------- */
@@ -255,9 +357,8 @@
     $('#ptrNote').textContent = p ? 'PTR = Price to Retailer (purchase rate). PTC = Price to Customer (our selling rate).' : 'Selling rate is the price you pay at the counter.';
     const draw = () => {
       const list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat)).sort((a, b) => a.name.localeCompare(b.name));
-      $('#rateTable').innerHTML = `<table class="rt"><thead><tr><th>Medicine</th><th>Pack</th><th class="num">MRP</th>${p ? '<th class="num">PTR</th>' : ''}<th class="num">${p ? 'PTC (Selling)' : 'Selling rate'}</th><th class="num">Discount</th><th class="num">GST</th><th>Availability</th></tr></thead>
-      <tbody>${list.map(m => `<tr><td><a href="medicines.html?id=${m.id}"><b>${esc(m.name)}</b></a>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)}</span></td><td class="nowrap">${esc(m.pack)}</td><td class="num">${money(m.mrp)}</td>${p ? `<td class="num">${money(m.purchase)}</td>` : ''}<td class="num"><b>${money(m.selling)}</b></td><td class="num">${discountPct(m)}%</td><td class="num">${m.gst}%</td><td>${statusBadge(m)}</td></tr>`).join('')}</tbody></table>
-      ${list.length ? '' : '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>No medicine matches.</div>'}`;
+      if ($('#rateCount')) $('#rateCount').textContent = `${list.length} of ${DATA.meds.length} medicines`;
+      $('#rateTable').innerHTML = medTableHtml(list, p);
     };
     $('#rq').addEventListener('input', e => { q = e.target.value; draw(); });
     $('#rcat').addEventListener('change', e => { cat = e.target.value; draw(); });

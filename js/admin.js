@@ -135,7 +135,7 @@
     const el = $('#medTable'); if (!el) return;
     const list = D.meds.filter(m => match(m, mq) && (!mcat || m.category === mcat) && (!mstat || (mstat === 'exp' ? monthsToExpiry(m) <= 3 : stockStatus(m).key === mstat))).sort((a, b) => a.name.localeCompare(b.name));
     el.innerHTML = list.length ? `<table class="rt"><thead><tr><th>Medicine</th><th>Category</th><th>Batch</th><th>Expiry</th><th class="num">Stock</th><th class="num">Purchase</th><th class="num">Selling</th><th class="num">MRP</th><th class="num">Actions</th></tr></thead><tbody>
-      ${list.map(m => `<tr><td><b>${esc(m.name)}</b>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)} · ${esc(m.pack)}</span></td><td class="nowrap">${esc(m.category)}</td><td>${esc(m.batch)}</td><td class="nowrap">${expBadge(m)}</td><td class="num">${m.stock}<span class="sub">${badge(m)}</span></td><td class="num">${money(m.purchase)}</td><td class="num"><b>${money(m.selling)}</b></td><td class="num">${money(m.mrp)}</td>
+      ${list.map(m => `<tr><td><div class="tbl-med"><img class="tbl-thumb" src="${esc(m.image || 'images/hero-medicines.jpg')}" alt="${esc(m.name)}"><div><b>${esc(m.name)}</b>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)} · ${esc(m.pack)}</span></div></div></td><td class="nowrap">${esc(m.category)}</td><td>${esc(m.batch)}</td><td class="nowrap">${expBadge(m)}</td><td class="num">${m.stock}<span class="sub">${badge(m)}</span></td><td class="num">${money(m.purchase)}</td><td class="num"><b>${money(m.selling)}</b></td><td class="num">${money(m.mrp)}</td>
       <td class="num"><button class="icon-btn" style="width:38px;height:38px;display:inline-grid" data-act="edit" data-id="${m.id}" title="Edit" aria-label="Edit ${esc(m.name)}"><i class="fa-solid fa-pen"></i></button> <button class="icon-btn" style="width:38px;height:38px;display:inline-grid;color:var(--red)" data-act="del" data-id="${m.id}" title="Delete" aria-label="Delete ${esc(m.name)}"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')}</tbody></table>`
       : empty('No medicines match these filters.');
   };
@@ -579,7 +579,7 @@
       if (d.purchase > d.mrp) return $('#formErr').textContent = 'Purchase rate cannot be above MRP.';
       const id = +f.dataset.id;
       if (id) Object.assign(D.meds.find(m => m.id === id), d);
-      else { d.id = D.nextId++; D.meds.push(d); }
+      else { d.id = D.nextId++; d.image = 'images/hero-medicines.jpg'; D.meds.push(d); }
       persist(id ? 'Medicine updated' : 'Medicine added'); closeModal(); render();
     }
     const fd = () => { const d = Object.fromEntries(new FormData(f)); Object.keys(d).forEach(k => d[k] = String(d[k]).trim()); return d; };

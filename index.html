@@ -40,25 +40,22 @@
 
       <div class="hero-visual">
         <div class="float-card f1"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-boxes-stacked"></i></span><div><b id="fPacks">0</b><span class="muted">packs in stock</span></div></div>
-        <div class="vcard" aria-label="Pharmacy licence details">
-          <div class="vcard-top">
-            <div><span>Licensed pharmacy</span><br><b data-s="name"></b></div>
-            <span class="seal"><i class="fa-solid fa-certificate"></i></span>
-          </div>
-          <div class="vcard-body">
-            <div>
-              <div class="vrow"><small>Drug Licence 20B</small><b data-s="lic20"></b></div>
-              <div class="vrow"><small>Drug Licence 21B</small><b data-s="lic21"></b></div>
-              <div class="vrow"><small>Licence holder</small><b data-s="holder"></b></div>
-              <div class="vrow"><small>Pharmacy type</small><b data-s="type"></b></div>
+        <div class="hero-stage">
+          <div class="hero-photo-frame">
+            <img src="images/hero-medicines.jpg" alt="Genuine medicine boxes, tablet blister strips, cough syrup and vitamin bottles at Sanjeevani Medical Store">
+            <div class="hero-float-top">
+              <span class="glass-pill"><i class="fa-solid fa-shield-halved"></i>DL <span data-s="lic20"></span></span>
+              <span class="glass-pill"><i class="fa-solid fa-snowflake"></i>Cold-Chain Ready</span>
             </div>
-            <div style="text-align:center"><div class="qr" data-qr="104"></div><div class="small muted" style="margin-top:6px;font-weight:600">Scan to visit</div></div>
+            <div class="hero-float-bot">
+              <div>
+                <b>100% Authentic Sealed Medicine Packs</b>
+                <span>Never sold above printed MRP · Registered Pharmacist</span>
+              </div>
+              <a href="medicines.html" class="btn sm white">Browse <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
           </div>
-          <div class="vcard-foot">
-            <span data-avatar=""></span>
-            <div style="flex:1"><b data-s="pharmacist"></b> <span class="small muted">· <span data-s="qualification"></span></span><div class="small muted">Reg. no. <span data-s="regNo"></span></div></div>
-            <span class="badge b-ok"><i class="fa-solid fa-circle" style="font-size:7px"></i>On duty</span>
-          </div>
+          <div class="hero-mini-strip" id="heroMiniStrip" aria-label="Featured medicine packs"></div>
         </div>
         <div class="float-card f2"><span class="fi tint" style="--c:#d97706"><i class="fa-solid fa-calendar-check"></i></span><div><b id="fUpd">—</b><span class="muted">stock updated</span></div></div>
       </div>
@@ -97,8 +94,46 @@
   <!-- ============ Medicines ============ -->
   <section class="section">
     <div class="container">
-      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-capsules"></i>In stock now</span><h2>Available medicines</h2><p>Tap any medicine to see price, batch, expiry and availability.</p></div><a href="rate-list.html" class="btn ghost"><i class="fa-solid fa-tags"></i>Full rate list</a></div>
+      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-capsules"></i>In stock now</span><h2>Available medicines</h2><p>Tap any medicine card to see pack box image, price, dosage, storage, batch, expiry and availability.</p></div><a href="rate-list.html" class="btn ghost"><i class="fa-solid fa-tags"></i>Full rate list</a></div>
       <div class="grid auto" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- ============ Pharmacy Spotlight ============ -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="spotlight reveal">
+        <div class="spotlight-body">
+          <span class="kicker" style="background:rgba(255,255,255,.14);color:#a7f3d0;margin-bottom:4px"><i class="fa-solid fa-award"></i>Verified Neighbourhood Pharmacy</span>
+          <h2 style="color:#fff">Transparent billing, proper cold storage &amp; genuine packs</h2>
+          <p>Every medicine at <span data-s="name"></span> is sourced from authorised stockists with GST invoice, verified batch tracking, and 2–8 °C refrigeration for insulin.</p>
+          <div class="spotlight-checks">
+            <span><i class="fa-solid fa-circle-check"></i>Authorised Distributor Supply</span>
+            <span><i class="fa-solid fa-circle-check"></i>2–8 °C Cold-Chain Insulin Care</span>
+            <span><i class="fa-solid fa-circle-check"></i>Schedule H Rx Verification</span>
+            <span><i class="fa-solid fa-circle-check"></i>WhatsApp Stock Confirmation</span>
+          </div>
+          <div class="btn-row" style="margin-top:6px">
+            <a href="medicines.html" class="btn white"><i class="fa-solid fa-pills"></i>Explore 20 Medicines</a>
+            <a href="#licence" class="btn outline-w">View Drug Licence</a>
+          </div>
+        </div>
+        <div class="spotlight-media">
+          <img src="images/hero-pharmacy-care.jpg" alt="Modern pharmacy counter display with neatly organized medicine boxes at Sanjeevani Medical Store" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Interactive Rate List Preview ============ -->
+  <section class="section soft">
+    <div class="container">
+      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-table-list"></i>Interactive Rate Table</span><h2>Quick medicine rate list</h2><p>Click any row in the table below to open full medicine details, box image, dosage and storage.</p></div><a href="rate-list.html" class="btn"><i class="fa-solid fa-arrow-up-right-from-square"></i>Open full rate list</a></div>
+      <div class="table-hint">
+        <span><i class="fa-solid fa-hand-pointer"></i>Tip: Click any medicine row to view full pack photo &amp; clinical details</span>
+        <span class="small muted">All prices inclusive of GST</span>
+      </div>
+      <div class="table-wrap reveal" id="homeRatePreview"></div>
     </div>
   </section>
 

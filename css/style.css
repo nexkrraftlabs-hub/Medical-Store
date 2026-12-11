@@ -638,3 +638,80 @@ body.lock{overflow:hidden;touch-action:none}
 .faq-help .fi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:19px}
 @media(max-width:960px){.home-faq{grid-template-columns:minmax(0,1fr)}.home-faq>div:first-child{position:static}}
 @media(max-width:620px){.faq-item summary{padding:15px 16px;font-size:15px}.faq-item .ans{padding:0 16px 16px;font-size:15px}.faq-help .btn-row .btn{flex:1 1 auto}}
+
+/* ==========================================================
+   v5: Hero medicine stage, box image cards, spotlight & clickable tables
+   ========================================================== */
+.b-disc{background:#dcfce7;color:#15803d;font-weight:700}
+
+/* Hero medicine showcase stage */
+.hero-stage{position:relative;display:grid;gap:12px}
+.hero-photo-frame{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(15,118,110,.18);box-shadow:var(--sh-lg);background:#e6f4f1;aspect-ratio:16/11}
+.hero-photo-frame img{width:100%;height:100%;object-fit:cover}
+.hero-photo-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(11,27,23,.76) 100%);pointer-events:none}
+.hero-float-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2;pointer-events:none;flex-wrap:wrap}
+.glass-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);font-size:12px;font-weight:700;color:var(--ink);box-shadow:0 6px 18px rgba(11,27,23,.12)}
+.glass-pill i{color:var(--pri)}
+.hero-float-bot{position:absolute;bottom:14px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;color:#fff}
+.hero-float-bot b{font-size:15.5px;display:block;line-height:1.25}
+.hero-float-bot span{font-size:12px;opacity:.9}
+.hero-mini-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hero-mini-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;gap:9px;align-items:center;cursor:pointer;text-align:left;transition:.18s;box-shadow:var(--sh-sm)}
+.hero-mini-card:hover{border-color:var(--pri);transform:translateY(-2px);box-shadow:var(--sh)}
+.hero-mini-card img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.hero-mini-card b{display:block;font-size:12.5px;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-mini-card span{font-size:12px;color:var(--pri);font-weight:700}
+@media(max-width:560px){.hero-mini-strip{grid-template-columns:1fr}.hero-float-bot{flex-direction:column;align-items:flex-start}}
+
+/* Category thumbnail + icon row */
+.cat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cat-top .ci{margin-bottom:0}
+.cat-thumb{width:44px;height:44px;border-radius:11px;object-fit:cover;border:1px solid var(--line);background:var(--soft);flex:none}
+
+/* Medicine cards with studio box images */
+.med{padding:0;overflow:hidden;gap:0}
+.med-img-wrap{position:relative;aspect-ratio:4/3;background:#f3f7f6;overflow:hidden;border-bottom:1px solid var(--line);width:100%}
+.med-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.med:hover .med-img-wrap img{transform:scale(1.04)}
+.med-img-badges{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
+.med-img-cat{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);color:var(--ink);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid rgba(11,27,23,.08);display:inline-flex;align-items:center;gap:5px}
+.med-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1;width:100%}
+@media(max-width:620px){.med{padding:0;gap:0}.med-body{padding:14px}}
+
+/* Pharmacy Spotlight Banner */
+.spotlight{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);background:linear-gradient(135deg,#094c45,#0f766e);border-radius:26px;overflow:hidden;color:#fff;box-shadow:var(--sh-lg)}
+.spotlight-body{padding:clamp(26px,4vw,46px);display:grid;gap:14px;align-content:center}
+.spotlight-body p{color:#d1fae5;font-size:15.5px;max-width:50ch}
+.spotlight-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0}
+.spotlight-checks span{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#ecfdf5;font-weight:600}
+.spotlight-checks i{color:#5eead4}
+.spotlight-media{position:relative;min-height:260px;background:#0a544e}
+.spotlight-media img{width:100%;height:100%;object-fit:cover}
+@media(max-width:860px){.spotlight{grid-template-columns:1fr}.spotlight-checks{grid-template-columns:1fr}}
+
+/* View toggle + Interactive Clickable Table Rows */
+.view-toggle{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--soft);gap:2px}
+.view-toggle button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.view-toggle button.active{background:#fff;color:var(--pri);box-shadow:var(--sh-sm)}
+.table-hint{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13.5px;color:var(--mut)}
+.table-hint span{display:inline-flex;align-items:center;gap:7px}.table-hint i{color:var(--pri)}
+tr.med-row{cursor:pointer;transition:background .12s}
+tr.med-row:hover{background:#eff9f6!important}
+tr.med-row:hover td:first-child,tr.med-row:focus-visible td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+tr.med-row:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.tbl-med{display:flex;align-items:center;gap:12px;min-width:210px}
+.tbl-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:var(--soft);flex:none}
+.row-view-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;background:var(--pri-soft);color:var(--pri);font-size:12.5px;font-weight:700;white-space:nowrap}
+tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
+
+/* Rich Medicine Detail Modal */
+.modal-box{width:min(780px,100%)}
+.detail-hero{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
+.detail-img-box{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#f3f7f6;aspect-ratio:4/3}
+.detail-img-box img{width:100%;height:100%;object-fit:cover}
+.detail-img-box .badge{position:absolute;top:10px;left:10px}
+.detail-clinical{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.clinical-pill{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.clinical-pill b{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--pri);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
+.clinical-pill p{font-size:13px;color:var(--ink2);line-height:1.45}
+@media(max-width:680px){.detail-hero{grid-template-columns:1fr}.detail-clinical{grid-template-columns:1fr}}
