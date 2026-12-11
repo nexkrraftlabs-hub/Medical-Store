@@ -71,7 +71,25 @@
       <div class="drawer-cta"><a class="btn" href="tel:${esc(S.phone.replace(/\s/g, ''))}"><i class="fa-solid fa-phone"></i>Call</a><a class="btn wa" href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>WhatsApp</a></div>
       <div class="drawer-ft"><span><i class="fa-solid fa-clock"></i> ${esc(S.hours)}</span><span>DL 20B <b>${esc(S.lic20)}</b></span><span>DL 21B <b>${esc(S.lic21)}</b></span></div>
     </aside>`);
-  const menuBtn = $('#menuBtn'), drawer = $('#drawer'), navOv = $('#navOv');
+  const menuBtn = $('#menuBtn'), drawer = $('#drawer'), navOv = $('#navOv'), hdrEl = $('.nika-hdr');
+  if (hdrEl) {
+    let lastY = window.scrollY, ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY, dy = y - lastY;
+        if (window.innerWidth > 960) {
+          if (y <= 40 || dy < -6) hdrEl.classList.remove('hdr-compact');
+          else if (y > 80 && dy > 6) hdrEl.classList.add('hdr-compact');
+        } else {
+          hdrEl.classList.remove('hdr-compact');
+        }
+        lastY = y;
+        ticking = false;
+      });
+    }, { passive: true });
+  }
   const setDrawer = open => {
     drawer.classList.toggle('open', open); navOv.classList.toggle('open', open);
     document.body.classList.toggle('lock', open);

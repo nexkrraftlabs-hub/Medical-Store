@@ -1198,3 +1198,9 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
 
 /* Hide Hero left/right arrow buttons on mobile only (auto-slide continues) */
 @media(max-width:760px){.nika-hero-arrow{display:none!important}}
+
+/* Laptop/Desktop smart sticky sub-nav: collapse top bar on scroll down, restore on scroll up */
+@media(min-width:961px){
+  .nika-top-bar{max-height:90px;overflow:hidden;transition:max-height .24s ease,padding .24s ease,opacity .18s ease}
+  .hdr.nika-hdr.hdr-compact .nika-top-bar{max-height:0;padding-top:0;padding-bottom:0;opacity:0;pointer-events:none}
+}
