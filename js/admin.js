@@ -233,8 +233,9 @@
     return `<form id="storeForm">
       <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:16px"><i class="fa-solid fa-store" style="color:var(--pri)"></i> Pharmacy details</h3>
         <div class="form-grid">${f('name', 'Pharmacy / medical store name', 'text', 'full')}${f('tagline', 'Short tagline', 'text', 'full')}
-          <label class="field">Pharmacy type<span class="hint">Hospital pharmacies must show PTR and PTC</span><select class="select" name="type" style="width:100%">${['Retail Pharmacy', 'Hospital Pharmacy', 'Wholesale + Retail'].map(o => `<option ${o === s.type ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+          <label class="field">Pharmacy type<span class="hint">Hospital pharmacies must show PTR and PTC</span><select class="select" name="type" style="width:100%">${['Hospital Pharmacy', 'Retail Pharmacy', 'Wholesale + Retail'].map(o => `<option ${o === s.type ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
           ${f('gstin', 'GSTIN')}
+          ${f('hospital', 'Affiliated hospital name')}${f('hospitalReg', 'Hospital affiliation ID')}
           <label class="field full">Licensed premises address<textarea class="input" name="address" rows="2" required>${esc(s.address)}</textarea></label></div></div>
       <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:16px"><i class="fa-solid fa-certificate" style="color:var(--pri)"></i> Drug licence</h3>
         <div class="form-grid">${f('lic20', 'Drug licence no. (20B)')}${f('lic21', 'Drug licence no. (21B)')}${f('holder', 'Licence holder name', 'text', 'full')}</div></div>

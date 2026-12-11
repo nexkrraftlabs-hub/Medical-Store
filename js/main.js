@@ -28,7 +28,7 @@
   $('#site-header').outerHTML = `
   <header class="hdr"><div class="container">
     <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
-      <span>${esc(S.name)}<small>DL ${esc(S.lic20)}</small></span></a>
+      <span>${esc(S.name)}<small>${esc(S.type)} · DL ${esc(S.lic20)}</small></span></a>
     <nav class="nav" id="nav">${NAV.map(link).join('')}</nav>
     <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars-staggered"></i></button>
@@ -260,6 +260,22 @@
     if (m) openModal(m.name, medDetail(m));
   };
   document.addEventListener('click', e => {
+    const cz = e.target.closest('[data-cert-zoom]');
+    if (cz) {
+      openModal('Hospital Affiliation Certificate', `
+        <div class="lightbox">
+          <img src="${esc(cz.dataset.certZoom)}" alt="Official Hospital Affiliation Certificate">
+          <div style="margin-top:14px;display:grid;gap:6px">
+            <b>${esc(S.name)} — ${esc(S.type)}</b>
+            <p class="muted small">Affiliated with <b>${esc(S.hospital || 'Example City Hospital, Lucknow')}</b> (${esc(S.hospitalReg || 'Verified Tie-up')}). Licensed under Form 20B (${esc(S.lic20)}) &amp; Form 21B (${esc(S.lic21)}).</p>
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <a href="gallery.html?type=affiliation" class="btn"><i class="fa-solid fa-images"></i>View All Certificates</a>
+            <button type="button" class="btn ghost" data-close>Close</button>
+          </div>
+        </div>`);
+      return;
+    }
     const b = e.target.closest('[data-med]');
     if (!b) return;
     openMedById(b.dataset.med);

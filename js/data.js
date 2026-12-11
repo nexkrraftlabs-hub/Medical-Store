@@ -3,7 +3,7 @@
    Data browser ke localStorage mein save hota hai.
    Real deployment mein isse API / database (e.g. Cloudflare D1) se replace karein.
    ========================================================== */
-const DB_KEY = 'sanjeevani_store_v5';
+const DB_KEY = 'sanjeevani_store_v6';
 const LOW_STOCK = 15;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -163,8 +163,11 @@ const SEED_FAQS = [
   ['Prices', 'What are PTR and PTC?', 'PTR (Price to Retailer) is the rate at which we buy from the distributor. PTC (Price to Customer) is the price you pay at our counter.'],
   ['Orders', 'Can I order on WhatsApp?', 'Yes. Send a photo of your prescription and your name on WhatsApp. We confirm availability and keep the medicines ready for pickup.'],
   ['Orders', 'Do you offer home delivery?', 'Home delivery is available within nearby areas for orders placed before 8 PM. Call or WhatsApp us to check if we deliver to your location.'],
-  ['Store', 'What are your opening hours?', 'We are open from 9:00 AM to 10:00 PM on all days, including Sundays.'],
-  ['Store', 'Can I return a medicine?', 'Unopened medicines with the bill and at least 3 months of shelf life can be returned within 7 days. Cold-chain items and cut strips cannot be returned.']
+  ['Store', 'What are your opening hours?', 'Our OPD counter is open from 9:00 AM to 10:00 PM on all days, with emergency & IPD ward indent support coordinated for admitted patients.'],
+  ['Store', 'Can I return a medicine?', 'Unopened medicines with the bill and at least 3 months of shelf life can be returned within 7 days. Cold-chain items, IV fluids and cut strips cannot be returned.'],
+  ['Hospital Pharmacy', 'Do you supply medicines for admitted (IPD) and discharge patients?', 'Yes. As an affiliated Hospital Pharmacy, we dispense OPD prescriptions, IPD ward/ICU medicine requirements, surgical consumables, and complete discharge medication kits.'],
+  ['Hospital Pharmacy', 'Do you provide GST bills for Mediclaim / TPA insurance reimbursement?', 'Yes. Every hospital pharmacy bill includes GSTIN, Drug Licence 20B/21B, medicine batch number, expiry date, MRP and PTC selling rate for smooth insurance reimbursement.'],
+  ['Hospital Pharmacy', 'Why do you display both PTR and PTC on the rate list?', 'Hospital pharmacies follow strict price transparency norms. Showing PTR (Price to Retailer) alongside MRP and PTC (Price to Customer) ensures complete billing honesty for patients and families.']
 ];
 
 const SEED_REVIEWS = [
@@ -193,12 +196,14 @@ const SEED_BLOG = [
 const DEFAULT_DATA = () => ({
   store: {
     name: 'Sanjeevani Medical Store',
-    tagline: 'Licensed retail pharmacy in Hazratganj, Lucknow',
-    type: 'Retail Pharmacy',
+    tagline: 'Affiliated hospital pharmacy serving OPD, IPD & emergency patients in Hazratganj, Lucknow',
+    type: 'Hospital Pharmacy',
     lic20: 'UP32/20B/2024/0471',
     lic21: 'UP32/21B/2024/0472',
     holder: 'Ramesh Kumar Gupta',
-    address: 'Shop No. 12, Ground Floor, Example Market, Hazratganj, Lucknow, Uttar Pradesh 226001',
+    hospital: 'Example City Hospital, Lucknow',
+    hospitalReg: 'HOSP-AFF/LKO/2024/889',
+    address: 'Shop No. 12, Ground Floor, Example City Hospital Complex, Hazratganj, Lucknow, Uttar Pradesh 226001',
     pharmacist: 'Neha Verma',
     qualification: 'B.Pharm',
     regNo: 'UPPC/2019/12345',
@@ -207,7 +212,7 @@ const DEFAULT_DATA = () => ({
     whatsapp: '919876543210',
     email: 'care@sanjeevani-demo.in',
     website: 'https://sanjeevani-demo.pages.dev',
-    hours: '9:00 AM - 10:00 PM, all days',
+    hours: '9:00 AM - 10:00 PM (OPD) · IPD & Emergency Support',
     gstin: '09ABCDE1234F1Z5',
     showPtr: true
   },
@@ -235,7 +240,8 @@ const DEFAULT_DATA = () => ({
     { id: 3, type: 'store', title: 'Cold storage (2–8 °C)', desc: 'Refrigerator for insulin and biologics', img: 'images/hero-slide-coldchain.jpg', date: daysAgo(30) },
     { id: 4, type: 'certificate', title: 'Drug licence (20B / 21B)', desc: 'Retail drug licence issued by Drug Controller, U.P.', img: 'images/cert-drug-licence.svg', date: daysAgo(60) },
     { id: 5, type: 'certificate', title: 'Pharmacist registration', desc: 'State Pharmacy Council registration', img: 'images/cert-pharmacist-reg.svg', date: daysAgo(60) },
-    { id: 6, type: 'affiliation', title: 'Hospital affiliation', desc: 'Affiliation certificate from partner hospital', img: 'images/cert-hospital-affil.svg', date: daysAgo(20) }
+    { id: 6, type: 'affiliation', title: 'Hospital affiliation certificate', desc: 'Formal affiliation with Example City Hospital, Lucknow', img: 'images/hospital-affiliation-cert.jpg', date: daysAgo(20) },
+    { id: 7, type: 'store', title: 'Hospital pharmacy & medical team', desc: 'Pharmacist and physician coordinating OPD/IPD prescriptions', img: 'images/hospital-pharmacy-team.jpg', date: daysAgo(12) }
   ],
   blog: SEED_BLOG.map((b, i) => ({ id: i + 1, title: b.title, category: b.category, date: daysAgo(b.days), author: 'Neha Verma, B.Pharm', cover: b.cover, excerpt: b.excerpt, content: b.content, published: true })),
   messages: []

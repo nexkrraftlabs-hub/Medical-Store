@@ -20,9 +20,9 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow"><b><i class="fa-solid fa-shield-halved"></i> Verified</b>Licensed by Drug Controller, Uttar Pradesh</span>
-        <h1>Genuine medicines from a pharmacy you can <span class="hl">trust</span>.</h1>
-        <p class="lead"><span data-s="name"></span> is a licensed retail pharmacy in Hazratganj, Lucknow. Check availability and prices online, then visit us or order on WhatsApp.</p>
+        <span class="eyebrow"><b><i class="fa-solid fa-hospital"></i> Hospital Pharmacy</b>Affiliated with <span data-s="hospital"></span> · UP Drug Licences 20B &amp; 21B</span>
+        <h1>Hospital pharmacy care with <span class="hl">transparent</span> rates.</h1>
+        <p class="lead"><span data-s="name"></span> is a licensed <b>Hospital Pharmacy</b> serving OPD, IPD ward, and discharge patients at <span data-s="hospital"></span>. Check live stock, PTR/PTC prices, batch &amp; expiry before visiting.</p>
         <form class="search" id="heroSearch" role="search">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input id="heroQ" type="search" placeholder="Search medicine, salt or company" aria-label="Search medicines">
@@ -32,9 +32,9 @@
           <a href="medicines.html?q=Paracetamol">Paracetamol</a><a href="medicines.html?q=Vitamin%20D3">Vitamin D3</a><a href="medicines.html?q=ORS">ORS</a><a href="medicines.html?q=Insulin">Insulin</a>
         </div>
         <div class="trust">
-          <span><i class="fa-solid fa-circle-check"></i>100% genuine</span>
-          <span><i class="fa-solid fa-indian-rupee-sign"></i>Never above MRP</span>
-          <span><i class="fa-solid fa-user-doctor"></i>Pharmacist on duty</span>
+          <span><i class="fa-solid fa-hospital-user"></i>OPD &amp; IPD Dispensing</span>
+          <span><i class="fa-solid fa-file-invoice-dollar"></i>PTR &amp; PTC Transparency</span>
+          <span><i class="fa-solid fa-receipt"></i>TPA / Mediclaim GST Bills</span>
         </div>
       </div>
 
@@ -156,6 +156,122 @@
     <div class="container">
       <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-capsules"></i>In stock now</span><h2>Available medicines</h2><p>Tap any medicine card to see pack box image, price, dosage, storage, batch, expiry and availability.</p></div><a href="rate-list.html" class="btn ghost"><i class="fa-solid fa-tags"></i>Full rate list</a></div>
       <div class="grid auto" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- ============ Hospital Affiliation Certificate & Message ============ -->
+  <section class="section soft" id="hospitalAffiliation">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <span class="kicker"><i class="fa-solid fa-hospital"></i>Hospital Affiliation &amp; Care Message</span>
+          <h2>Affiliated Hospital Pharmacy &amp; Official Certification</h2>
+          <p>Formally affiliated with <b data-s="hospital"></b> to deliver genuine, audited OPD, IPD, and discharge medications with full PTR/PTC transparency.</p>
+        </div>
+        <a href="gallery.html?type=affiliation" class="btn ghost"><i class="fa-solid fa-certificate"></i>View all certificates</a>
+      </div>
+
+      <div class="hosp-affil-grid">
+        <div class="hosp-media-stack reveal">
+          <button type="button" class="cert-frame-card" data-cert-zoom="images/hospital-affiliation-cert.jpg" aria-label="Inspect Hospital Affiliation Certificate">
+            <img src="images/hospital-affiliation-cert.jpg" alt="Official Hospital Affiliation Certificate of Sanjeevani Medical Store" loading="lazy">
+            <div class="cert-frame-bar">
+              <div>
+                <span class="badge b-ok"><i class="fa-solid fa-circle-check"></i>Verified Affiliation</span>
+                <b>Hospital Affiliation Certificate</b>
+                <small>Issued for <span data-s="hospital"></span></small>
+              </div>
+              <span class="cert-zoom-ico"><i class="fa-solid fa-magnifying-glass-plus"></i>Zoom</span>
+            </div>
+          </button>
+          <div class="team-mini-card">
+            <img src="images/hospital-pharmacy-team.jpg" alt="Hospital pharmacist and doctor reviewing patient prescription" loading="lazy">
+            <div>
+              <span class="badge b-rx" style="margin-bottom:6px"><i class="fa-solid fa-user-doctor"></i>Clinical Coordination</span>
+              <b>Pharmacist &amp; Physician Desk</b>
+              <p class="small muted">Direct prescription verification between hospital doctors and our registered pharmacist (<span data-s="pharmacist"></span>, <span data-s="qualification"></span>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hosp-msg-card reveal">
+          <div class="hosp-msg-head">
+            <span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-quote-left"></i></span>
+            <div>
+              <span class="small muted">Official Message from Hospital Pharmacy &amp; Medical Desk</span>
+              <h3>Patient Safety First — Every Dose Verified, Every Price Honest</h3>
+            </div>
+          </div>
+
+          <blockquote class="hosp-quote">
+            “Our hospital pharmacy operates with one uncompromising promise: every admitted (IPD), outpatient (OPD), and discharge patient receives 100% genuine, batch-verified medicines stored under strict temperature protocols. We openly publish MRP, PTR, and discounted PTC rates so patients and families never face hidden charges during medical treatment.”
+          </blockquote>
+
+          <div class="hosp-sig">
+            <span data-avatar=""></span>
+            <div>
+              <b data-s="pharmacist"></b> <span class="small muted">· <span data-s="qualification"></span> (Chief Hospital Pharmacist)</span>
+              <div class="small muted">Reg. No. <b data-s="regNo"></b> · Affiliated with <b data-s="hospital"></b></div>
+            </div>
+          </div>
+
+          <div class="hosp-meta-grid">
+            <div class="hosp-meta-item"><small>Affiliated Hospital</small><b data-s="hospital"></b></div>
+            <div class="hosp-meta-item"><small>Affiliation Ref. ID</small><b data-s="hospitalReg"></b></div>
+            <div class="hosp-meta-item"><small>Pharmacy Category</small><b data-s="type"></b></div>
+            <div class="hosp-meta-item"><small>Billing &amp; Insurance</small><b>GST + Batch Bills for TPA / Mediclaim</b></div>
+          </div>
+
+          <div class="hosp-svc-mini">
+            <span><i class="fa-solid fa-bed-pulse"></i>IPD Ward &amp; ICU Supply</span>
+            <span><i class="fa-solid fa-kit-medical"></i>Complete Discharge Kits</span>
+            <span><i class="fa-solid fa-snowflake"></i>2–8 °C Cold-Chain Insulin</span>
+            <span><i class="fa-solid fa-file-invoice"></i>PTR &amp; PTC Price Audit</span>
+          </div>
+
+          <div class="btn-row" style="margin-top:6px">
+            <button type="button" class="btn" data-cert-zoom="images/hospital-affiliation-cert.jpg"><i class="fa-solid fa-expand"></i>View Certificate Fullscreen</button>
+            <a href="rate-list.html" class="btn ghost"><i class="fa-solid fa-tags"></i>Check Hospital Rate List</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Hospital Pharmacy Services ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head center reveal">
+        <span class="kicker"><i class="fa-solid fa-hospital-user"></i>Hospital Pharmacy Services</span>
+        <h2>Built for OPD, IPD &amp; Critical Care Needs</h2>
+        <p>Dedicated hospital pharmacy workflows designed for patients, attendants, and prescribing doctors.</p>
+      </div>
+      <div class="grid g4 trust-grid">
+        <div class="fcard fcard-pro reveal" style="--c:#0f766e">
+          <div class="fcard-top"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-prescription-bottle-medical"></i></span><span class="fcard-num">OPD DESK</span></div>
+          <h3>OPD &amp; Discharge Kits</h3>
+          <p>Quick counter dispensing and complete post-surgery / discharge medication packs with written dosage charts.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-clock"></i>Zero Wait on WhatsApp</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#0284c7">
+          <div class="fcard-top"><span class="fi tint" style="--c:#0284c7"><i class="fa-solid fa-bed-pulse"></i></span><span class="fcard-num">IPD / ICU</span></div>
+          <h3>Ward &amp; Emergency Supply</h3>
+          <p>Priority supply of antibiotics, cardiac care, IV/injectables &amp; critical medicines for admitted hospital patients.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-truck-medical"></i>Hospital Ward Desk</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#7c3aed">
+          <div class="fcard-top"><span class="fi tint" style="--c:#7c3aed"><i class="fa-solid fa-snowflake"></i></span><span class="fcard-num">COLD CHAIN</span></div>
+          <h3>2–8 °C Biologic Storage</h3>
+          <p>Temperature-logged refrigeration for insulin pens, vaccines, and biologics with ice-pack handover.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-temperature-low"></i>Digital Temp Logged</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#d97706">
+          <div class="fcard-top"><span class="fi tint" style="--c:#d97706"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="fcard-num">MEDICLAIM</span></div>
+          <h3>TPA &amp; GST Invoices</h3>
+          <p>Detailed computerised GST bills showing batch no., expiry, MRP, PTR &amp; PTC for Mediclaim reimbursement.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-receipt"></i>Claim-Ready Bills</span>
+        </div>
+      </div>
     </div>
   </section>
 
