@@ -18,6 +18,11 @@ Pure HTML + CSS + vanilla JS + Font Awesome. No build step.
 | blog.html | Blog list; `blog.html?id=N` se article page |
 | admin.html | Admin panel (nav ke shield icon se khulta hai, login nahi hai) |
 
+## Responsive
+- 320px se 1440px+ tak tested (320, 360, 390, 412, 600, 768, 820, 1024, 1180, 1280, 1440) — koi horizontal scroll nahi.
+- Website: 1100px se chhoti screen par hamburger button se **left side drawer** khulta hai (search, saare pages, Call/WhatsApp). Overlay tap, ✕, Esc ya swipe-left se band hota hai.
+- Admin: 980px se neeche sidebar side drawer ban jaata hai; tables mobile par cards ban jaati hain; popups mobile par bottom sheet.
+
 ## Admin panel
 Dashboard, Medicines (add/edit/delete), Rate list (purchase / selling / MRP inline edit, bulk discount, CSV export),
 Weekly stock update, Store & licence settings (pharmacist photo upload), Website QR (PNG download / print), Backup & reset.
@@ -37,7 +42,8 @@ Ya GitHub repo mein push karke Pages se connect karo (Framework: None, Build com
   Real store ke liye backend lagao (Cloudflare D1 + Pages Functions, ya Firebase).
 - Customer reviews aur contact messages bhi abhi sirf usi browser mein save hote hain jahan se submit hue. Sabko dikhane ke liye backend zaroori hai.
 - Images localStorage mein ~5 MB limit tak hi save ho sakti hain; live version mein Cloudflare R2 / storage use karo.
-- Sample reviews aur sample certificates live karne se pehle Admin se delete / replace karo.
+- Website par koi fake review nahi hai — reviews sirf customers ya admin add karte hain. Certificates ki images placeholder hain (SAMPLE likha hai); apne asli documents Admin → Gallery se upload karo.
+- Licence numbers, pharmacist, address, prices starter values hain — Admin → Store & licence mein client ki asli details daalo (dashboard par reminder dikhta hai jab tak save nahi karte).
 - Admin panel public hai. **Cloudflare Zero Trust → Access** se `/admin.html` ko email OTP se protect karo.
 - Licence numbers, naam, prices sab sample hain. Privacy / Terms lawyer se review karwao.
 - UPFSDA ke official order se required fields match kar lo.

@@ -14,7 +14,11 @@
   const openModal = (t, h) => { $('#modalTitle').textContent = t; $('#modalBody').innerHTML = h; modal.classList.add('open'); const f = $('#modalBody input,#modalBody button'); f && f.focus(); };
   const closeModal = () => modal.classList.remove('open');
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); $('#sidebar').classList.remove('open'); } });
+  const setSb = open => {
+    $('#sidebar').classList.toggle('open', open); $('#sbOv').classList.toggle('open', open);
+    document.body.classList.toggle('lock', open); $('#sbToggle').setAttribute('aria-expanded', open);
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); setSb(false); } });
   const toast = (msg, icon = 'fa-circle-check') => { const t = $('#toast'); t.querySelector('i').className = 'fa-solid ' + icon; t.querySelector('span').textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
   const persist = msg => { const ok = DB.save(D); if (!ok) toast('Storage full or blocked. Use smaller images or delete old ones.', 'fa-triangle-exclamation'); else if (msg) toast(msg); return ok; };
   const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
@@ -46,13 +50,19 @@
     $$('.side-link').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
     $('#secTitle').textContent = SECTIONS[sec][0];
     $('#secSub').textContent = SECTIONS[sec][1];
-    $('#sidebar').classList.remove('open');
+    setSb(false);
     render();
     window.scrollTo(0, 0);
   };
   $$('.side-link').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.sec; }));
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
-  $('#sbToggle').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  $('#sbToggle').addEventListener('click', () => setSb(true));
+  $('#sbClose').addEventListener('click', () => setSb(false));
+  $('#sbOv').addEventListener('click', () => setSb(false));
+  matchMedia('(min-width:981px)').addEventListener('change', e => { if (e.matches) setSb(false); });
+  let sx = null;
+  $('#sidebar').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#sidebar').addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx < -60) setSb(false); sx = null; });
 
   const refreshChrome = () => {
     $('#sbName').innerHTML = `${esc(D.store.name)}<small>Admin panel</small>`;
@@ -82,7 +92,10 @@
     const maxC = Math.max(1, ...byCat.map(x => x[1]));
     const K = (icon, bg, fg, val, lbl) => `<div class="card kpi"><span class="ki" style="background:${bg};color:${fg}"><i class="fa-solid ${icon}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
     $('#topActions').innerHTML = `<button class="btn" data-act="add"><i class="fa-solid fa-plus"></i><span>Add medicine</span></button>`;
-    return `
+    const setup = !D.store.verified ? `<div class="notice" style="margin-bottom:14px;background:var(--warn-soft);color:var(--warn);border-color:#f3dcb4"><i class="fa-solid fa-store"></i>
+        <div style="flex:1"><b>Add your real store details</b><div class="small">Replace the starter licence numbers, pharmacist, address, prices and certificates with your actual documents before going live.</div></div>
+        <a class="btn sm ghost" href="#store"><i class="fa-solid fa-pen"></i>Update details</a></div>` : '';
+    return setup + `
       <div class="notice ${n > 7 ? 'late' : ''}" style="margin-bottom:22px"><i class="fa-solid ${n > 7 ? 'fa-triangle-exclamation' : 'fa-calendar-check'}"></i>
         <div style="flex:1"><b>Stock last updated ${esc(fmtDate(last))}</b> <span class="small">(${n === 0 ? 'today' : n + ' days ago'})</span><div class="small">${n > 7 ? 'Weekly update is overdue. Update stock now.' : 'Next update due by ' + esc(fmtDate(ymd(new Date(parseDate(last).getTime() + 7 * 864e5))))}</div></div>
         <a class="btn sm ${n > 7 ? 'danger' : 'ghost'}" href="#stock"><i class="fa-solid fa-boxes-stacked"></i>Update stock</a></div>
@@ -121,7 +134,7 @@
   const drawMedTable = () => {
     const el = $('#medTable'); if (!el) return;
     const list = D.meds.filter(m => match(m, mq) && (!mcat || m.category === mcat) && (!mstat || (mstat === 'exp' ? monthsToExpiry(m) <= 3 : stockStatus(m).key === mstat))).sort((a, b) => a.name.localeCompare(b.name));
-    el.innerHTML = list.length ? `<table><thead><tr><th>Medicine</th><th>Category</th><th>Batch</th><th>Expiry</th><th class="num">Stock</th><th class="num">Purchase</th><th class="num">Selling</th><th class="num">MRP</th><th class="num">Actions</th></tr></thead><tbody>
+    el.innerHTML = list.length ? `<table class="rt"><thead><tr><th>Medicine</th><th>Category</th><th>Batch</th><th>Expiry</th><th class="num">Stock</th><th class="num">Purchase</th><th class="num">Selling</th><th class="num">MRP</th><th class="num">Actions</th></tr></thead><tbody>
       ${list.map(m => `<tr><td><b>${esc(m.name)}</b>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)} · ${esc(m.pack)}</span></td><td class="nowrap">${esc(m.category)}</td><td>${esc(m.batch)}</td><td class="nowrap">${expBadge(m)}</td><td class="num">${m.stock}<span class="sub">${badge(m)}</span></td><td class="num">${money(m.purchase)}</td><td class="num"><b>${money(m.selling)}</b></td><td class="num">${money(m.mrp)}</td>
       <td class="num"><button class="icon-btn" style="width:38px;height:38px;display:inline-grid" data-act="edit" data-id="${m.id}" title="Edit" aria-label="Edit ${esc(m.name)}"><i class="fa-solid fa-pen"></i></button> <button class="icon-btn" style="width:38px;height:38px;display:inline-grid;color:var(--red)" data-act="del" data-id="${m.id}" title="Delete" aria-label="Delete ${esc(m.name)}"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')}</tbody></table>`
       : empty('No medicines match these filters.');
@@ -176,7 +189,7 @@
     const list = D.meds.filter(m => match(m, rq) && (!rcat || m.category === rcat)).sort((a, b) => a.name.localeCompare(b.name));
     const tp = list.reduce((a, m) => a + m.stock * m.purchase, 0), ts = list.reduce((a, m) => a + m.stock * m.selling, 0);
     const inp = (m, k, cls = '') => `<input class="rate-in ${cls}" type="number" step="0.01" min="0" data-rate="${k}" data-id="${m.id}" value="${m[k]}" aria-label="${k} for ${esc(m.name)}">`;
-    el.innerHTML = list.length ? `<table><thead><tr><th>Medicine</th><th class="num">Purchase (PTR)</th><th class="num">Selling (PTC)</th><th class="num">MRP</th><th class="num">GST %</th><th class="num">Margin ₹</th><th class="num">Margin %</th><th class="num">Disc. on MRP</th><th class="num">Stock</th></tr></thead><tbody>
+    el.innerHTML = list.length ? `<table class="rt"><thead><tr><th>Medicine</th><th class="num">Purchase (PTR)</th><th class="num">Selling (PTC)</th><th class="num">MRP</th><th class="num">GST %</th><th class="num">Margin ₹</th><th class="num">Margin %</th><th class="num">Disc. on MRP</th><th class="num">Stock</th></tr></thead><tbody>
       ${list.map(m => `<tr data-row="${m.id}"><td><b>${esc(m.name)}</b><span class="sub">${esc(m.pack)} · ${esc(m.company)}</span></td><td class="num">${inp(m, 'purchase')}</td><td class="num">${inp(m, 'selling')}</td><td class="num">${inp(m, 'mrp')}</td><td class="num">${inp(m, 'gst', 'sm')}</td>
         <td class="num" data-c="ma">${money(marginAmt(m))}</td><td class="num" data-c="mp" style="color:${marginPct(m) < 10 ? 'var(--red)' : 'var(--pri)'};font-weight:600">${marginPct(m).toFixed(1)}%</td><td class="num" data-c="dc">${discountPct(m)}%</td><td class="num">${m.stock}</td></tr>`).join('')}
       <tr style="background:var(--soft)"><td><b>Total stock value</b></td><td class="num"><b>${money(tp)}</b></td><td class="num"><b>${money(ts)}</b></td><td></td><td></td><td class="num"><b>${money(ts - tp)}</b></td><td class="num"><b>${ts ? ((ts - tp) / ts * 100).toFixed(1) : 0}%</b></td><td></td><td></td></tr></tbody></table>`
@@ -190,7 +203,7 @@
     return `
       <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start" id="stockGrid">
         <div>
-          <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th class="num">Stock (packs)</th><th>Status</th></tr></thead><tbody>
+          <div class="table-wrap"><table class="rt"><thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th class="num">Stock (packs)</th><th>Status</th></tr></thead><tbody>
           ${[...D.meds].sort((a, b) => a.name.localeCompare(b.name)).map(m => `<tr><td><b>${esc(m.name)}</b><span class="sub">${esc(m.pack)}</span></td>
             <td><input class="rate-in" style="text-align:left;width:110px" data-stk="batch" data-id="${m.id}" value="${esc(m.batch)}" aria-label="Batch for ${esc(m.name)}"></td>
             <td><input class="rate-in" style="text-align:left;width:150px" type="month" data-stk="expiry" data-id="${m.id}" value="${esc(m.expiry)}" aria-label="Expiry for ${esc(m.name)}"></td>
@@ -294,9 +307,9 @@
     const avg = vis.length ? vis.reduce((x, r) => x + r.rating, 0) / vis.length : 0;
     const K = (icon, c, val, lbl) => `<div class="card kpi"><span class="ki tint" style="--c:${c}"><i class="fa-solid ${icon}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
     return `<div class="grid g4" style="margin-bottom:18px">${K('fa-star', '#d97706', vis.length ? avg.toFixed(1) : '—', 'Average rating')}${K('fa-comments', '#0f766e', R.length, 'Total reviews')}${K('fa-eye', '#0284c7', vis.length, 'Visible on website')}${K('fa-eye-slash', '#64748b', R.length - vis.length, 'Hidden')}</div>
-      <div class="table-wrap">${R.length ? `<table><thead><tr><th>Rating</th><th>Customer</th><th>Review</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
-      ${R.map(r => `<tr style="${r.visible === false ? 'opacity:.6' : ''}"><td><span class="stars">${stars(r.rating)}</span></td><td><b>${esc(r.name)}</b><span class="sub">${esc(r.city || '')}</span></td><td style="min-width:260px;max-width:420px">${esc(r.text)}</td><td class="nowrap">${esc(fmtDate(r.date))}</td>
-        <td>${r.visible === false ? '<span class="badge b-gray"><i class="fa-solid fa-eye-slash"></i>Hidden</span>' : '<span class="badge b-ok"><i class="fa-solid fa-eye"></i>Visible</span>'}${r.sample ? ' <span class="badge b-low">Sample</span>' : ''}</td>
+      <div class="table-wrap">${R.length ? `<table class="rt"><thead><tr><th>Rating</th><th>Customer</th><th>Review</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
+      ${R.map(r => `<tr style="${r.visible === false ? 'opacity:.6' : ''}"><td><span class="stars">${stars(r.rating)}</span></td><td><b>${esc(r.name)}</b><span class="sub">${esc(r.city || '')}</span></td><td style="min-width:240px;max-width:420px">${esc(r.text)}</td><td class="nowrap">${esc(fmtDate(r.date))}</td>
+        <td>${r.visible === false ? '<span class="badge b-gray"><i class="fa-solid fa-eye-slash"></i>Hidden</span>' : '<span class="badge b-ok"><i class="fa-solid fa-eye"></i>Visible</span>'}</td>
         <td class="num nowrap">${btnIco('toggleRev', r.id, r.visible === false ? 'fa-eye' : 'fa-eye-slash', r.visible === false ? 'Show on website' : 'Hide from website')} ${btnIco('delRev', r.id, 'fa-trash', 'Delete review', 'var(--red)')}</td></tr>`).join('')}</tbody></table>` : empty('No reviews yet.')}</div>`;
   };
   const revForm = () => `<form id="revAdminForm" class="form-grid">
@@ -361,7 +374,7 @@
   V.blog = () => {
     $('#topActions').innerHTML = `<button class="btn" data-act="addPost"><i class="fa-solid fa-plus"></i><span>New post</span></button>`;
     const B = [...D.blog].sort((a, b) => b.date.localeCompare(a.date));
-    return `<div class="table-wrap">${B.length ? `<table><thead><tr><th>Post</th><th>Category</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
+    return `<div class="table-wrap">${B.length ? `<table class="rt"><thead><tr><th>Post</th><th>Category</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
       ${B.map(b => `<tr><td><div style="display:flex;gap:12px;align-items:center"><img class="thumb" src="${esc(b.cover)}" alt=""><div><b>${esc(b.title)}</b><span class="sub">${esc(b.excerpt).slice(0, 80)}${b.excerpt.length > 80 ? '…' : ''}</span></div></div></td><td class="nowrap">${esc(b.category)}</td><td class="nowrap">${esc(fmtDate(b.date))}</td>
         <td>${b.published ? '<span class="badge b-ok">Published</span>' : '<span class="badge b-gray">Draft</span>'}</td>
         <td class="num nowrap"><a class="icon-btn" style="width:38px;height:38px;display:inline-grid" href="blog.html?id=${b.id}" target="_blank" title="View" aria-label="View post"><i class="fa-solid fa-eye"></i></a> ${btnIco('editPost', b.id, 'fa-pen', 'Edit')} ${btnIco('delPost', b.id, 'fa-trash', 'Delete', 'var(--red)')}</td></tr>`).join('')}</tbody></table>` : empty('No posts yet. Write your first article.')}</div>`;
@@ -587,6 +600,7 @@
       const d = Object.fromEntries(new FormData(f));
       Object.keys(d).forEach(k => d[k] = String(d[k]).trim());
       d.showPtr = f.showPtr.checked;
+      d.verified = true;
       Object.assign(D.store, d);
       persist('Store details saved'); render();
     }

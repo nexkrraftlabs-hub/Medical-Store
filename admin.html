@@ -15,7 +15,9 @@
 <body class="admin-body">
 <div class="adm">
   <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
+  <div class="overlay" id="sbOv"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <button class="icon-btn sb-close" id="sbClose" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
     <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span><span id="sbName">Store<small>Admin panel</small></span></a>
     <div class="side-label">Overview</div>
     <button class="side-link" data-sec="dashboard"><i class="fa-solid fa-gauge"></i>Dashboard</button>
@@ -43,7 +45,7 @@
   <div class="adm-main">
     <div class="topbar">
       <div style="display:flex;gap:12px;align-items:center">
-        <button class="icon-btn mob-adm" id="sbToggle" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <button class="icon-btn mob-adm" id="sbToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars-staggered"></i></button>
         <div><h1 id="secTitle">Dashboard</h1><div class="small muted" id="secSub"></div></div>
       </div>
       <div style="display:flex;gap:10px;align-items:center" id="topActions"></div>

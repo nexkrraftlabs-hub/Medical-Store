@@ -35,14 +35,37 @@
         <div class="drop" id="drop">${MORE.map(link).join('')}</div></div>
     </nav>
     <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars-staggered"></i></button>
   </div></header>`;
-  const menuBtn = $('#menuBtn'), nav = $('#nav'), moreBtn = $('#moreBtn'), drop = $('#drop');
-  menuBtn.addEventListener('click', () => {
-    const o = nav.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', o);
-    menuBtn.innerHTML = `<i class="fa-solid ${o ? 'fa-xmark' : 'fa-bars'}"></i>`;
-  });
+  // Side drawer (mobile / tablet navigation)
+  const dlink = ([h, l, i, k]) => `<a href="${h}" class="drawer-link ${k === page ? 'active' : ''}"><span class="di"><i class="fa-solid ${i}"></i></span>${l}<i class="fa-solid fa-chevron-right chev"></i></a>`;
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="overlay" id="navOv"></div>
+    <aside class="drawer" id="drawer" aria-label="Site navigation" aria-hidden="true">
+      <div class="drawer-hd"><a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span><span>${esc(S.name)}<small>Licensed pharmacy</small></span></a>
+        <button class="icon-btn" id="drawerClose" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
+      <form class="drawer-search" action="medicines.html" role="search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" name="q" type="search" placeholder="Search medicines" aria-label="Search medicines"></form>
+      <div class="drawer-sec"><div class="drawer-label">Menu</div>${NAV.map(dlink).join('')}</div>
+      <div class="drawer-sec" style="padding-top:0"><div class="drawer-label">More</div>${MORE.map(dlink).join('')}${dlink(['admin.html', 'Admin panel', 'fa-user-shield', 'admin'])}</div>
+      <div class="drawer-cta"><a class="btn" href="tel:${esc(S.phone.replace(/\s/g, ''))}"><i class="fa-solid fa-phone"></i>Call</a><a class="btn wa" href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>WhatsApp</a></div>
+      <div class="drawer-ft"><span><i class="fa-solid fa-clock"></i> ${esc(S.hours)}</span><span>DL 20B <b>${esc(S.lic20)}</b></span><span>DL 21B <b>${esc(S.lic21)}</b></span></div>
+    </aside>`);
+  const menuBtn = $('#menuBtn'), drawer = $('#drawer'), navOv = $('#navOv'), moreBtn = $('#moreBtn'), drop = $('#drop');
+  const setDrawer = open => {
+    drawer.classList.toggle('open', open); navOv.classList.toggle('open', open);
+    document.body.classList.toggle('lock', open);
+    drawer.setAttribute('aria-hidden', !open); menuBtn.setAttribute('aria-expanded', open);
+    if (open) setTimeout(() => $('#drawerClose').focus(), 50); else menuBtn.focus({ preventScroll: true });
+  };
+  menuBtn.addEventListener('click', () => setDrawer(true));
+  $('#drawerClose').addEventListener('click', () => setDrawer(false));
+  navOv.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false); });
+  matchMedia('(min-width:1101px)').addEventListener('change', e => { if (e.matches) setDrawer(false); });
+  // swipe left to close
+  let tx = null;
+  drawer.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  drawer.addEventListener('touchend', e => { if (tx !== null && e.changedTouches[0].clientX - tx < -60) setDrawer(false); tx = null; });
   moreBtn.addEventListener('click', e => { e.stopPropagation(); const o = drop.classList.toggle('open'); moreBtn.setAttribute('aria-expanded', o); });
   document.addEventListener('click', e => { if (!e.target.closest('.more')) { drop.classList.remove('open'); moreBtn.setAttribute('aria-expanded', false); } });
 
@@ -84,7 +107,7 @@
       </div>
     </div>
     <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(S.name)} · GSTIN ${esc(S.gstin)}</span>
-    <span>Demo website with sample data. Licence numbers, names and prices are placeholders.</span></div>
+    <span>All medicines are dispensed under the supervision of a registered pharmacist.</span></div>
   </div></footer>
   <a class="wa-float" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`;
 
@@ -148,7 +171,7 @@
       ${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Prescription required</span>' : '<span class="badge b-ok"><i class="fa-solid fa-check"></i>No prescription needed</span>'}
       ${statusBadge(m)}</div>
     <p class="muted" style="margin-bottom:18px">${esc(m.desc || '')}</p>
-    <div class="grid g3" style="margin-bottom:20px">
+    <div class="pgrid">
       <div class="card" style="padding:16px"><span class="small muted">Our price (PTC)</span><div class="price" style="color:var(--pri)">${money(m.selling)}</div></div>
       <div class="card" style="padding:16px"><span class="small muted">MRP</span><div class="price">${money(m.mrp)}</div></div>
       <div class="card" style="padding:16px"><span class="small muted">You save</span><div class="price">${discountPct(m)}%</div></div>
@@ -232,8 +255,8 @@
     $('#ptrNote').textContent = p ? 'PTR = Price to Retailer (purchase rate). PTC = Price to Customer (our selling rate).' : 'Selling rate is the price you pay at the counter.';
     const draw = () => {
       const list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat)).sort((a, b) => a.name.localeCompare(b.name));
-      $('#rateTable').innerHTML = `<table><thead><tr><th>#</th><th>Medicine</th><th>Pack</th><th class="num">MRP</th>${p ? '<th class="num">PTR</th>' : ''}<th class="num">${p ? 'PTC (Selling)' : 'Selling rate'}</th><th class="num">Discount</th><th class="num">GST</th><th>Availability</th></tr></thead>
-      <tbody>${list.map((m, i) => `<tr><td class="muted">${i + 1}</td><td><a href="medicines.html?id=${m.id}"><b>${esc(m.name)}</b></a>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)}</span></td><td class="nowrap">${esc(m.pack)}</td><td class="num">${money(m.mrp)}</td>${p ? `<td class="num">${money(m.purchase)}</td>` : ''}<td class="num"><b>${money(m.selling)}</b></td><td class="num">${discountPct(m)}%</td><td class="num">${m.gst}%</td><td>${statusBadge(m)}</td></tr>`).join('')}</tbody></table>
+      $('#rateTable').innerHTML = `<table class="rt"><thead><tr><th>Medicine</th><th>Pack</th><th class="num">MRP</th>${p ? '<th class="num">PTR</th>' : ''}<th class="num">${p ? 'PTC (Selling)' : 'Selling rate'}</th><th class="num">Discount</th><th class="num">GST</th><th>Availability</th></tr></thead>
+      <tbody>${list.map(m => `<tr><td><a href="medicines.html?id=${m.id}"><b>${esc(m.name)}</b></a>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}<span class="sub">${esc(m.generic)}</span></td><td class="nowrap">${esc(m.pack)}</td><td class="num">${money(m.mrp)}</td>${p ? `<td class="num">${money(m.purchase)}</td>` : ''}<td class="num"><b>${money(m.selling)}</b></td><td class="num">${discountPct(m)}%</td><td class="num">${m.gst}%</td><td>${statusBadge(m)}</td></tr>`).join('')}</tbody></table>
       ${list.length ? '' : '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>No medicine matches.</div>'}`;
     };
     $('#rq').addEventListener('input', e => { q = e.target.value; draw(); });

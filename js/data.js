@@ -112,14 +112,11 @@ const DEFAULT_DATA = () => ({
     hospital: 'Example City Hospital, Lucknow'
   },
   faqs: SEED_FAQS.map((f, i) => ({ id: i + 1, category: f[0], q: f[1], a: f[2] })),
-  reviews: [
-    { id: 1, name: 'Sample Customer', city: 'Lucknow', rating: 5, text: 'This is a sample review to show the layout. Delete it from Admin → Reviews before going live.', date: daysAgo(3), visible: true, sample: true },
-    { id: 2, name: 'Demo Reviewer', city: 'Hazratganj', rating: 4, text: 'Sample review. Real customer reviews submitted on the Reviews page will appear here.', date: daysAgo(12), visible: true, sample: true }
-  ],
+  reviews: [],
   gallery: [
-    { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj', img: phCover('Store front', '#0f766e', '#14b8a6', 'Sample photo · upload yours from Admin'), date: daysAgo(40) },
-    { id: 2, type: 'store', title: 'Medicine shelves', desc: 'Organised storage by category', img: phCover('Medicine shelves', '#0b5d57', '#2dd4bf', 'Sample photo'), date: daysAgo(38) },
-    { id: 3, type: 'store', title: 'Cold storage', desc: 'Refrigerator for insulin and vaccines (2-8 °C)', img: phCover('Cold storage', '#0284c7', '#7dd3fc', 'Sample photo'), date: daysAgo(30) },
+    { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj', img: phCover('Store front', '#0f766e', '#14b8a6'), date: daysAgo(40) },
+    { id: 2, type: 'store', title: 'Medicine shelves', desc: 'Organised storage by category', img: phCover('Medicine shelves', '#0b5d57', '#2dd4bf'), date: daysAgo(38) },
+    { id: 3, type: 'store', title: 'Cold storage', desc: 'Refrigerator for insulin and vaccines (2-8 °C)', img: phCover('Cold storage', '#0284c7', '#7dd3fc'), date: daysAgo(30) },
     { id: 4, type: 'certificate', title: 'Drug licence (20B / 21B)', desc: 'Retail drug licence issued by Drug Controller, U.P.', img: phCert('Retail Drug Licence', 'Form 20B / 21B', '#0f766e'), date: daysAgo(60) },
     { id: 5, type: 'certificate', title: 'Pharmacist registration', desc: 'State Pharmacy Council registration', img: phCert('Pharmacist Registration', 'U.P. State Pharmacy Council', '#1d4ed8'), date: daysAgo(60) },
     { id: 6, type: 'affiliation', title: 'Hospital affiliation', desc: 'Affiliation certificate from partner hospital', img: phCert('Hospital Affiliation', 'Example City Hospital, Lucknow', '#b45309'), date: daysAgo(20) }
@@ -135,6 +132,7 @@ const DB = {
       if (d && d.store && Array.isArray(d.meds)) {
         const def = DEFAULT_DATA();
         Object.keys(def).forEach(k => { if (d[k] === undefined) d[k] = def[k]; });
+        if (Array.isArray(d.reviews)) d.reviews = d.reviews.filter(r => !r.sample); // remove old demo reviews
         return d;
       }
     } catch (e) { /* storage blocked */ }
@@ -203,3 +201,14 @@ const formatPost = t => String(t || '').split(/\n{2,}/).map(block => {
   if (block.startsWith('## ')) { const [h, ...rest] = lines; return `<h2>${esc(h.slice(3))}</h2>` + (rest.length ? formatPost(rest.join('\n')) : ''); }
   return `<p>${lines.map(esc).join('<br>')}</p>`;
 }).join('');
+
+/* Label responsive table cells (mobile card view) from their column headers */
+const labelTables = (root = document) => root.querySelectorAll('table.rt').forEach(t => {
+  const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.hasAttribute('data-label')) td.setAttribute('data-label', td.colSpan > 1 ? '' : (heads[i] || '')); }));
+});
+if (typeof MutationObserver !== 'undefined') {
+  let lt = null;
+  new MutationObserver(() => { cancelAnimationFrame(lt); lt = requestAnimationFrame(() => labelTables()); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+}
