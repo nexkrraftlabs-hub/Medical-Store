@@ -186,26 +186,26 @@
           const c = catColor(m.category);
           return `
           <tr class="med-row" data-med="${m.id}" tabindex="0" role="button" aria-label="View full details for ${esc(m.name)}">
-            <td class="muted">${i + 1}</td>
-            <td>
+            <td class="muted col-idx">${i + 1}</td>
+            <td class="col-med">
               <div class="tbl-med">
                 <img class="tbl-thumb" src="${esc(medImg(m))}" alt="${esc(m.name)}" loading="lazy">
                 <div>
                   <b>${esc(m.name)}</b>${m.rx ? ' <span class="badge b-rx">Rx</span>' : ''}
-                  <span class="sub">${esc(m.generic)} · ${esc(m.company)}</span>
+                  <span class="sub">${esc(m.generic)} · ${esc(m.pack)}</span>
                 </div>
               </div>
             </td>
-            <td>
+            <td class="col-cat">
               <span class="badge b-gray" style="color:${c}"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
               <span class="sub" style="margin-top:4px">${esc(m.pack)} · GST ${m.gst}%</span>
             </td>
-            <td class="num"><span class="${m.mrp > m.selling ? 'mrp-tbl' : ''}">${money(m.mrp)}</span></td>
-            ${showPtrCol ? `<td class="num muted">${money(m.purchase)}</td>` : ''}
-            <td class="num"><b class="ptc-price">${money(m.selling)}</b></td>
-            <td class="num">${disc > 0 ? `<span class="badge b-disc">${disc}% OFF</span><span class="sub">Save ${money(saveAmt)}</span>` : '<span class="muted">—</span>'}</td>
-            <td>${statusBadge(m)}<span class="sub" style="margin-top:4px">Exp ${esc(fmtDate(m.expiry))}</span></td>
-            <td class="num"><span class="row-view-btn"><i class="fa-solid fa-eye"></i>View</span></td>
+            <td class="num col-mrp"><span class="${m.mrp > m.selling ? 'mrp-tbl' : ''}">${money(m.mrp)}</span></td>
+            ${showPtrCol ? `<td class="num muted col-ptr">${money(m.purchase)}</td>` : ''}
+            <td class="num col-ptc"><b class="ptc-price">${money(m.selling)}</b></td>
+            <td class="num col-save">${disc > 0 ? `<span class="badge b-disc">${disc}% OFF</span><span class="sub">Save ${money(saveAmt)}</span>` : '<span class="muted">—</span>'}</td>
+            <td class="col-stock">${statusBadge(m)}<span class="sub" style="margin-top:4px">Exp ${esc(fmtDate(m.expiry))}</span></td>
+            <td class="num col-act"><span class="row-view-btn"><i class="fa-solid fa-eye"></i>View</span></td>
           </tr>`;
         }).join('')}
       </tbody>
