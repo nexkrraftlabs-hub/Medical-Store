@@ -232,7 +232,7 @@ const DEFAULT_DATA = () => ({
   gallery: [
     { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj, Lucknow', img: 'images/gallery-store-front.svg', date: daysAgo(40) },
     { id: 2, type: 'store', title: 'Medicine counter & shelves', desc: 'Organised storage by category', img: 'images/hero-pharmacy-care.jpg', date: daysAgo(38) },
-    { id: 3, type: 'store', title: 'Cold storage (2–8 °C)', desc: 'Refrigerator for insulin and biologics', img: 'images/gallery-cold-storage.svg', date: daysAgo(30) },
+    { id: 3, type: 'store', title: 'Cold storage (2–8 °C)', desc: 'Refrigerator for insulin and biologics', img: 'images/hero-slide-coldchain.jpg', date: daysAgo(30) },
     { id: 4, type: 'certificate', title: 'Drug licence (20B / 21B)', desc: 'Retail drug licence issued by Drug Controller, U.P.', img: 'images/cert-drug-licence.svg', date: daysAgo(60) },
     { id: 5, type: 'certificate', title: 'Pharmacist registration', desc: 'State Pharmacy Council registration', img: 'images/cert-pharmacist-reg.svg', date: daysAgo(60) },
     { id: 6, type: 'affiliation', title: 'Hospital affiliation', desc: 'Affiliation certificate from partner hospital', img: 'images/cert-hospital-affil.svg', date: daysAgo(20) }

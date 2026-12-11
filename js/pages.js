@@ -53,17 +53,17 @@
       const goSlide = next => {
         const m = maxIdx();
         idx = next > m ? 0 : next < 0 ? m : next;
-        const slide = revEl.children[0];
-        if (slide) {
-          const gap = parseFloat(getComputedStyle(revEl).gap) || 20;
-          revEl.style.transform = `translateX(-${idx * (slide.getBoundingClientRect().width + gap)}px)`;
-        }
+        const viewport = revEl.parentElement;
+        const gap = parseFloat(getComputedStyle(revEl).gap) || 20;
+        const pv = perView();
+        const cardW = viewport ? (viewport.clientWidth - gap * (pv - 1)) / pv : 320;
+        revEl.style.transform = `translateX(-${idx * (cardW + gap)}px)`;
         renderDots();
       };
       const startAuto = () => {
         stopAuto();
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || maxIdx() === 0) return;
-        timer = setInterval(() => goSlide(idx + 1), 3500);
+        if (maxIdx() === 0) return;
+        timer = setInterval(() => goSlide(idx + 1), 3200);
       };
       const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
 
@@ -75,8 +75,7 @@
       carousel.addEventListener('focusin', stopAuto);
       carousel.addEventListener('focusout', startAuto);
       window.addEventListener('resize', () => goSlide(Math.min(idx, maxIdx())));
-      goSlide(0);
-      startAuto();
+      requestAnimationFrame(() => { goSlide(0); startAuto(); });
     } else {
       revEl.innerHTML = emptyBox('fa-star', 'No reviews yet. <a href="reviews.html#write">Be the first to write one.</a>');
     }

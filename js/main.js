@@ -276,6 +276,36 @@
       const q = $('#heroQ').value.trim();
       location.href = 'medicines.html' + (q ? '?q=' + encodeURIComponent(q) : '');
     });
+    /* Hero Auto-Slider */
+    const heroSlider = $('#heroSlider'), heroTrack = $('#heroSlidesTrack'), heroDots = $('#heroDots');
+    if (heroSlider && heroTrack && heroTrack.children.length) {
+      const totalSlides = heroTrack.children.length;
+      let hIdx = 0, hTimer = null;
+      const drawHeroDots = () => {
+        heroDots.innerHTML = Array.from({ length: totalSlides }, (_, i) =>
+          `<button type="button" class="hero-dot ${i === hIdx ? 'active' : ''}" data-hslide="${i}" aria-label="Show hero slide ${i + 1}"></button>`).join('');
+      };
+      const goHero = n => {
+        hIdx = (n + totalSlides) % totalSlides;
+        heroTrack.style.transform = `translateX(-${hIdx * 100}%)`;
+        drawHeroDots();
+      };
+      const startHero = () => {
+        stopHero();
+        hTimer = setInterval(() => goHero(hIdx + 1), 4000);
+      };
+      const stopHero = () => { if (hTimer) { clearInterval(hTimer); hTimer = null; } };
+      $('#heroPrev').addEventListener('click', () => { goHero(hIdx - 1); startHero(); });
+      $('#heroNext').addEventListener('click', () => { goHero(hIdx + 1); startHero(); });
+      heroDots.addEventListener('click', e => { const d = e.target.closest('[data-hslide]'); if (!d) return; goHero(+d.dataset.hslide); startHero(); });
+      heroSlider.addEventListener('mouseenter', stopHero);
+      heroSlider.addEventListener('mouseleave', startHero);
+      heroSlider.addEventListener('focusin', stopHero);
+      heroSlider.addEventListener('focusout', startHero);
+      goHero(0);
+      startHero();
+    }
+
     const miniMeds = [1, 2, 17].map(id => DATA.meds.find(m => m.id === id)).filter(Boolean);
     if ($('#heroMiniStrip')) {
       $('#heroMiniStrip').innerHTML = miniMeds.map(m => `
@@ -287,10 +317,37 @@
           </div>
         </button>`).join('');
     }
+    const CAT_SHOWCASE = {
+      'Fever & Pain': 'images/med-01-paracetamol.jpg',
+      'Antibiotic': 'images/med-02-azithromycin.jpg',
+      'Diabetes': 'images/hero-slide-coldchain.jpg',
+      'Heart & BP': 'images/med-06-amlodipine.jpg',
+      'Stomach Care': 'images/med-09-ors.jpg',
+      'Vitamins': 'images/hero-slide-wellness.jpg',
+      'Allergy': 'images/med-12-cetirizine.svg',
+      'Skin Care': 'images/med-13-clotrimazole.jpg',
+      'First Aid': 'images/med-14-antiseptic.svg',
+      'Cold & Cough': 'images/med-17-cough-syrup.jpg',
+      'Respiratory': 'images/med-18-inhaler.svg',
+      'Eye Care': 'images/med-19-eye-drops.svg'
+    };
     $('#catGrid').innerHTML = cats().map(c => {
       const items = DATA.meds.filter(m => m.category === c);
-      const thumb = items[0] ? medImg(items[0]) : 'images/hero-medicines.jpg';
-      return `<a class="cat reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}"><div class="cat-top"><span class="ci tint"><i class="fa-solid ${catIcon(c)}"></i></span><img class="cat-thumb" src="${esc(thumb)}" alt="${esc(c)}" loading="lazy"></div><i class="fa-solid fa-arrow-right arr"></i><b>${esc(c)}</b><span>${items.length} medicine${items.length > 1 ? 's' : ''}</span></a>`;
+      const thumb = CAT_SHOWCASE[c] || (items[0] ? medImg(items[0]) : 'images/hero-medicines.jpg');
+      const minP = items.length ? Math.min(...items.map(m => m.selling)) : 0;
+      return `<a class="cat cat-card reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}">
+        <div class="cat-media">
+          <img src="${esc(thumb)}" alt="${esc(c)} medicines" loading="lazy">
+          <span class="cat-badge-ico"><i class="fa-solid ${catIcon(c)}"></i></span>
+        </div>
+        <div class="cat-body">
+          <b>${esc(c)}</b>
+          <div class="cat-meta">
+            <span>${items.length} item${items.length > 1 ? 's' : ''} · From ${money(minP)}</span>
+            <span class="cat-go"><i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+      </a>`;
     }).join('');
     $('#featured').innerHTML = DATA.meds.filter(m => m.stock > 0).slice(0, 8).map(medCard).join('');
     if ($('#homeRatePreview')) {

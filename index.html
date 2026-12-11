@@ -41,19 +41,59 @@
       <div class="hero-visual">
         <div class="float-card f1"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-boxes-stacked"></i></span><div><b id="fPacks">0</b><span class="muted">packs in stock</span></div></div>
         <div class="hero-stage">
-          <div class="hero-photo-frame">
-            <img src="images/hero-medicines.jpg" alt="Genuine medicine boxes, tablet blister strips, cough syrup and vitamin bottles at Sanjeevani Medical Store">
+          <div class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="Featured pharmacy highlights">
+            <div class="hero-slides-viewport">
+              <div class="hero-slides-track" id="heroSlidesTrack">
+                <div class="hero-slide">
+                  <img src="images/hero-pharmacy-banner.jpg" alt="Registered pharmacist at Sanjeevani Medical Store counter with genuine medicine packs">
+                  <div class="hero-slide-cap">
+                    <div>
+                      <b>Registered Pharmacist Supervision</b>
+                      <span>Valid DL 20B &amp; 21B · Sealed packs, never sold above MRP</span>
+                    </div>
+                    <a href="medicines.html" class="btn sm white">Browse <i class="fa-solid fa-arrow-right"></i></a>
+                  </div>
+                </div>
+                <div class="hero-slide">
+                  <img src="images/hero-medicines.jpg" alt="Genuine medicine boxes, tablet blister strips, syrup and vitamins">
+                  <div class="hero-slide-cap">
+                    <div>
+                      <b>100% Authentic Sealed Medicine Packs</b>
+                      <span>20+ verified medicines · Up to 15% savings vs printed MRP</span>
+                    </div>
+                    <a href="rate-list.html" class="btn sm white">Rate List <i class="fa-solid fa-arrow-right"></i></a>
+                  </div>
+                </div>
+                <div class="hero-slide">
+                  <img src="images/hero-slide-coldchain.jpg" alt="2 to 8 degree Celsius cold-chain refrigerator for insulin and biologics">
+                  <div class="hero-slide-cap">
+                    <div>
+                      <b>2–8 °C Cold-Chain Insulin Care</b>
+                      <span>Digital temperature-monitored storage for sensitive medicines</span>
+                    </div>
+                    <a href="medicines.html?cat=Diabetes" class="btn sm white">Diabetes Care <i class="fa-solid fa-arrow-right"></i></a>
+                  </div>
+                </div>
+                <div class="hero-slide">
+                  <img src="images/hero-slide-wellness.jpg" alt="Daily vitamins, multivitamins with zinc and oral rehydration salts">
+                  <div class="hero-slide-cap">
+                    <div>
+                      <b>Vitamins, Immunity &amp; Hydration</b>
+                      <span>Daily wellness supplements &amp; ORS ready for instant pickup</span>
+                    </div>
+                    <a href="medicines.html?cat=Vitamins" class="btn sm white">Wellness <i class="fa-solid fa-arrow-right"></i></a>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="hero-float-top">
               <span class="glass-pill"><i class="fa-solid fa-shield-halved"></i>DL <span data-s="lic20"></span></span>
-              <span class="glass-pill"><i class="fa-solid fa-snowflake"></i>Cold-Chain Ready</span>
-            </div>
-            <div class="hero-float-bot">
-              <div>
-                <b>100% Authentic Sealed Medicine Packs</b>
-                <span>Never sold above printed MRP · Registered Pharmacist</span>
+              <div class="hero-slider-nav">
+                <button type="button" class="hero-arrow" id="heroPrev" aria-label="Previous hero slide"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="hero-arrow" id="heroNext" aria-label="Next hero slide"><i class="fa-solid fa-chevron-right"></i></button>
               </div>
-              <a href="medicines.html" class="btn sm white">Browse <i class="fa-solid fa-arrow-right"></i></a>
             </div>
+            <div class="hero-dots" id="heroDots" aria-label="Hero slide indicators"></div>
           </div>
           <div class="hero-mini-strip" id="heroMiniStrip" aria-label="Featured medicine packs"></div>
         </div>
@@ -74,11 +114,31 @@
   <section class="section">
     <div class="container">
       <div class="sec-head center reveal"><span class="kicker"><i class="fa-solid fa-star"></i>Why choose us</span><h2>Care you can count on</h2><p>Everything a licensed neighbourhood pharmacy should be, now with full price transparency online.</p></div>
-      <div class="grid g4">
-        <div class="fcard reveal"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-certificate"></i></span><h3>Licensed pharmacy</h3><p>Valid 20B and 21B drug licences, displayed openly on our website and counter.</p></div>
-        <div class="fcard reveal"><span class="fi tint" style="--c:#0284c7"><i class="fa-solid fa-user-doctor"></i></span><h3>Registered pharmacist</h3><p>Every sale is checked by a registered pharmacist, with guidance on dosage.</p></div>
-        <div class="fcard reveal"><span class="fi tint" style="--c:#d97706"><i class="fa-solid fa-tags"></i></span><h3>Transparent prices</h3><p>Public rate list with MRP, our price and discount. Never above MRP.</p></div>
-        <div class="fcard reveal"><span class="fi tint" style="--c:#7c3aed"><i class="fa-solid fa-rotate"></i></span><h3>Weekly stock update</h3><p>Stock and availability are refreshed every week, so you know before you visit.</p></div>
+      <div class="grid g4 trust-grid">
+        <div class="fcard fcard-pro reveal" style="--c:#0f766e">
+          <div class="fcard-top"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-certificate"></i></span><span class="fcard-num">01 · VERIFIED</span></div>
+          <h3>Licensed pharmacy</h3>
+          <p>Valid 20B and 21B drug licences displayed openly on our website and counter.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-shield-halved"></i>UP Drug Controller</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#0284c7">
+          <div class="fcard-top"><span class="fi tint" style="--c:#0284c7"><i class="fa-solid fa-user-doctor"></i></span><span class="fcard-num">02 · SUPERVISED</span></div>
+          <h3>Registered pharmacist</h3>
+          <p>Every sale &amp; prescription is verified by a qualified pharmacist with dosage guidance.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-notes-medical"></i>B.Pharm on Duty</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#d97706">
+          <div class="fcard-top"><span class="fi tint" style="--c:#d97706"><i class="fa-solid fa-tags"></i></span><span class="fcard-num">03 · FAIR RATE</span></div>
+          <h3>Transparent prices</h3>
+          <p>Open rate list showing MRP, PTR &amp; discounted PTC rates. Never charged above MRP.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-indian-rupee-sign"></i>Save up to 15%</span>
+        </div>
+        <div class="fcard fcard-pro reveal" style="--c:#7c3aed">
+          <div class="fcard-top"><span class="fi tint" style="--c:#7c3aed"><i class="fa-solid fa-rotate"></i></span><span class="fcard-num">04 · AUDITED</span></div>
+          <h3>Weekly stock update</h3>
+          <p>Batch numbers, expiry dates and pack availability refreshed weekly before you visit.</p>
+          <span class="fcard-pill"><i class="fa-solid fa-snowflake"></i>2–8 °C Cold Chain</span>
+        </div>
       </div>
     </div>
   </section>
@@ -86,8 +146,8 @@
   <!-- ============ Categories ============ -->
   <section class="section soft">
     <div class="container">
-      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-grip"></i>Categories</span><h2>Shop by health need</h2><p>Find the right medicine quickly by category.</p></div><a href="medicines.html" class="btn ghost">All medicines <i class="fa-solid fa-arrow-right"></i></a></div>
-      <div class="grid" id="catGrid" style="grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))"></div>
+      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-grip"></i>Categories</span><h2>Shop by health need</h2><p>Explore genuine medicine boxes and health essentials grouped by daily &amp; chronic care needs.</p></div><a href="medicines.html" class="btn ghost">All medicines <i class="fa-solid fa-arrow-right"></i></a></div>
+      <div class="grid cat-grid" id="catGrid"></div>
     </div>
   </section>
 

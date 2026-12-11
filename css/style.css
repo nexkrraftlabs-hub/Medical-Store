@@ -740,3 +740,50 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
 .rev-arrows{display:flex;gap:8px}
 @media(max-width:960px){.rev-slide{flex:0 0 calc((100% - 20px) / 2)}}
 @media(max-width:640px){.rev-slide{flex:0 0 100%}}
+
+/* ==========================================================
+   v6: Hero auto-slider, Care You Can Count On & Shop by Health Need cards
+   ========================================================== */
+.hero-slider{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(15,118,110,.2);box-shadow:var(--sh-lg);background:#e6f4f1}
+.hero-slides-viewport{overflow:hidden;width:100%;aspect-ratio:16/11}
+.hero-slides-track{display:flex;height:100%;transition:transform .6s cubic-bezier(.22,.8,.32,1);will-change:transform}
+.hero-slide{flex:0 0 100%;width:100%;height:100%;position:relative}
+.hero-slide img{width:100%;height:100%;object-fit:cover}
+.hero-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,27,23,.12) 0%,transparent 40%,rgba(11,27,23,.82) 100%);pointer-events:none}
+.hero-slide-cap{position:absolute;bottom:34px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;color:#fff}
+.hero-slide-cap b{font-size:16px;display:block;line-height:1.25}
+.hero-slide-cap span{font-size:12.5px;opacity:.92}
+.hero-slider-nav{display:flex;gap:6px;pointer-events:auto}
+.hero-arrow{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:12px;box-shadow:0 4px 12px rgba(11,27,23,.16);transition:.15s}
+.hero-arrow:hover{background:var(--pri);border-color:var(--pri);color:#fff}
+.hero-dots{position:absolute;bottom:12px;left:16px;z-index:3;display:flex;gap:6px;align-items:center}
+.hero-dot{width:8px;height:8px;border-radius:99px;border:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .25s,background .25s;padding:0}
+.hero-dot.active{width:24px;background:#fff}
+@media(max-width:560px){.hero-slide-cap{flex-direction:column;align-items:flex-start;bottom:36px}.hero-slide-cap b{font-size:14.5px}}
+
+/* Care you can count on (Pro Trust Cards) */
+.fcard-pro{display:flex;flex-direction:column;gap:10px;padding:24px;border-top:3px solid var(--c,var(--pri));background:linear-gradient(180deg,#ffffff 0%,#fbfdfc 100%)}
+.fcard-pro:hover{border-color:var(--c,var(--pri));box-shadow:var(--sh-lg);transform:translateY(-5px)}
+.fcard-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.fcard-pro .fi{margin-bottom:0}
+.fcard-num{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--c,var(--pri));background:color-mix(in srgb,var(--c,var(--pri)) 10%,#fff);padding:4px 10px;border-radius:99px}
+.fcard-pro h3{font-size:17.5px;margin-top:2px}
+.fcard-pro p{flex:1;margin-top:2px}
+.fcard-pill{display:inline-flex;align-items:center;gap:7px;width:fit-content;margin-top:8px;padding:6px 11px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink2)}
+.fcard-pill i{color:var(--c,var(--pri))}
+
+/* Shop by health need (Visual Category Cards) */
+.cat-grid{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:18px}
+.cat-card{padding:0;overflow:hidden;gap:0;border-radius:18px;box-shadow:var(--sh-sm);display:flex;flex-direction:column}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg);border-color:color-mix(in srgb,var(--c) 45%,#fff)}
+.cat-media{position:relative;aspect-ratio:16/10;background:#f3f7f6;overflow:hidden;border-bottom:1px solid var(--line);width:100%}
+.cat-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.cat-card:hover .cat-media img{transform:scale(1.06)}
+.cat-badge-ico{position:absolute;left:10px;bottom:10px;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);color:var(--c,var(--pri));display:grid;place-items:center;font-size:15px;box-shadow:0 4px 12px rgba(11,27,23,.14);transition:.2s}
+.cat-card:hover .cat-badge-ico{background:var(--c,var(--pri));color:#fff}
+.cat-body{padding:14px 16px 15px;display:flex;flex-direction:column;gap:5px;width:100%}
+.cat-body b{font-size:15.5px;color:var(--ink)}
+.cat-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
+.cat-go{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-size:11px;transition:.2s;flex:none}
+.cat-card:hover .cat-go{background:var(--c,var(--pri));color:#fff}
+@media(max-width:620px){#catGrid.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}.cat-card{padding:0}.cat-body{padding:11px 12px 12px}.cat-body b{font-size:14px}.cat-go{display:none}}
