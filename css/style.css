@@ -631,3 +631,10 @@ body.lock{overflow:hidden;touch-action:none}
 @media(max-width:420px){.avatar.lg{width:84px;height:100px;font-size:32px;border-radius:14px}.badge{white-space:normal}#licGrid .card>div,#aTeam .card{flex-wrap:wrap}}
 @media(max-width:620px){.admin-body .chips{margin-inline:-14px;padding-inline:14px}}
 @media(max-width:620px){.admin-body .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:340px){.admin-body .grid.g4{grid-template-columns:minmax(0,1fr)}}
+/* Home FAQ */
+.home-faq{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:start}
+.home-faq>div:first-child{position:sticky;top:100px}
+.faq-help{display:grid;gap:14px}
+.faq-help .fi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:19px}
+@media(max-width:960px){.home-faq{grid-template-columns:minmax(0,1fr)}.home-faq>div:first-child{position:static}}
+@media(max-width:620px){.faq-item summary{padding:15px 16px;font-size:15px}.faq-item .ans{padding:0 16px 16px;font-size:15px}.faq-help .btn-row .btn{flex:1 1 auto}}

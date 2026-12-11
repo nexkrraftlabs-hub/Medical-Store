@@ -39,6 +39,11 @@
     $('#homeReviews').innerHTML = rv.length ? rv.map(reviewCard).join('') : emptyBox('fa-star', 'No reviews yet. <a href="reviews.html#write">Be the first to write one.</a>');
     if (rv.length) $('#homeRevSub').innerHTML = `<span class="stars">${stars(avgRating())}</span> <b>${avgRating().toFixed(1)}</b> average from ${visibleReviews().length} review${visibleReviews().length > 1 ? 's' : ''}`;
     const bl = published().slice(0, 3);
+    const fq = DATA.faqs.slice(0, 5);
+    $('#homeFaq').innerHTML = fq.length ? fq.map((f, i) => `<details class="faq-item reveal" ${i === 0 ? 'open' : ''}><summary>${esc(f.q)}<span class="pm"><i class="fa-solid fa-plus"></i></span></summary><div class="ans">${esc(f.a)}</div></details>`).join('')
+      + (DATA.faqs.length > 5 ? `<a href="faq.html" class="btn ghost" style="margin-top:6px">See all ${DATA.faqs.length} questions <i class="fa-solid fa-arrow-right"></i></a>` : '')
+      : '<div class="card empty"><i class="fa-solid fa-circle-question"></i>No questions added yet.</div>';
+    $('#faqCall').href = 'tel:' + S.phone.replace(/\s/g, '');
     $('#homeBlog').innerHTML = bl.length ? bl.map(blogCard).join('') : emptyBox('fa-newspaper', 'No articles yet.');
   }
 
