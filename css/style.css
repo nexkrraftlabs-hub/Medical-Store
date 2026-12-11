@@ -787,3 +787,12 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
 .cat-go{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-size:11px;transition:.2s;flex:none}
 .cat-card:hover .cat-go{background:var(--c,var(--pri));color:#fff}
 @media(max-width:620px){#catGrid.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}.cat-card{padding:0}.cat-body{padding:11px 12px 12px}.cat-body b{font-size:14px}.cat-go{display:none}}
+
+/* Rate table visual enhancements */
+.mrp-tbl{color:var(--mut);text-decoration:line-through}
+.ptc-price{color:var(--pri);font-size:15.5px}
+.rt td:first-child{font-weight:600}
+@media(max-width:760px){
+  .med-rt td:nth-child(2){display:block;text-align:left!important;padding:0 0 10px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
+  .med-rt td:nth-child(2)::before{display:none}
+}

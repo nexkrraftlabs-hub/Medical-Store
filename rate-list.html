@@ -33,12 +33,27 @@
 
   <section class="section" style="padding-top:32px">
     <div class="container">
-      <div data-update-notice style="margin-bottom:24px"></div>
+      <div data-update-notice style="margin-bottom:22px"></div>
+      <div class="grid g4" id="rateSummary" style="margin-bottom:24px"></div>
       <div class="toolbar">
-        <div class="grow"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="rq" type="search" placeholder="Search rate list" aria-label="Search rate list"></div>
+        <div class="grow"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="rq" type="search" placeholder="Search rate list by medicine, salt or company" aria-label="Search rate list"></div>
         <select class="select" id="rcat" aria-label="Category"></select>
+        <select class="select" id="ravail" aria-label="Filter availability">
+          <option value="">All stock</option>
+          <option value="in">In stock only</option>
+          <option value="rx">Prescription (Rx)</option>
+          <option value="otc">Without Rx (OTC)</option>
+        </select>
+        <select class="select" id="rsort" aria-label="Sort rate list">
+          <option value="name">Sort: Name A-Z</option>
+          <option value="low">Price: Low to high</option>
+          <option value="high">Price: High to low</option>
+          <option value="disc">Highest discount</option>
+        </select>
+        <button class="btn ghost" id="csvBtn"><i class="fa-solid fa-file-arrow-down"></i>CSV</button>
         <button class="btn ghost" id="printBtn"><i class="fa-solid fa-print"></i>Print</button>
       </div>
+      <div class="chips" id="rChips"></div>
       <div class="table-hint">
         <span><i class="fa-solid fa-hand-pointer"></i>Click any row in the table to view medicine box image, dosage, storage, batch, expiry &amp; full details</span>
         <span class="small muted" id="rateCount"></span>

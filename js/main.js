@@ -167,22 +167,26 @@
 
   const medTableHtml = (list, showPtrCol = false) => {
     if (!list.length) return '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>No medicine matches.</div>';
-    return `<table class="rt">
+    return `<table class="rt med-rt">
       <thead><tr>
-        <th>Medicine</th>
-        <th>Category</th>
-        <th>Pack</th>
+        <th style="width:44px">#</th>
+        <th>Medicine &amp; Salt</th>
+        <th>Category &amp; Pack</th>
         <th class="num">MRP</th>
         ${showPtrCol ? '<th class="num">PTR</th>' : ''}
-        <th class="num">${showPtrCol ? 'PTC (Selling)' : 'Selling rate'}</th>
-        <th class="num">Discount</th>
-        <th class="num">GST</th>
-        <th>Availability</th>
-        <th class="num">Details</th>
+        <th class="num">${showPtrCol ? 'Our Price (PTC)' : 'Selling rate'}</th>
+        <th class="num">You Save</th>
+        <th>Stock &amp; Expiry</th>
+        <th class="num">Detail</th>
       </tr></thead>
       <tbody>
-        ${list.map(m => `
+        ${list.map((m, i) => {
+          const disc = discountPct(m);
+          const saveAmt = Math.max(0, m.mrp - m.selling);
+          const c = catColor(m.category);
+          return `
           <tr class="med-row" data-med="${m.id}" tabindex="0" role="button" aria-label="View full details for ${esc(m.name)}">
+            <td class="muted">${i + 1}</td>
             <td>
               <div class="tbl-med">
                 <img class="tbl-thumb" src="${esc(medImg(m))}" alt="${esc(m.name)}" loading="lazy">
@@ -192,16 +196,18 @@
                 </div>
               </div>
             </td>
-            <td class="nowrap">${esc(m.category)}</td>
-            <td class="nowrap">${esc(m.pack)}</td>
-            <td class="num">${money(m.mrp)}</td>
-            ${showPtrCol ? `<td class="num">${money(m.purchase)}</td>` : ''}
-            <td class="num"><b>${money(m.selling)}</b></td>
-            <td class="num"><span class="badge b-disc">${discountPct(m)}%</span></td>
-            <td class="num">${m.gst}%</td>
-            <td>${statusBadge(m)}</td>
+            <td>
+              <span class="badge b-gray" style="color:${c}"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
+              <span class="sub" style="margin-top:4px">${esc(m.pack)} · GST ${m.gst}%</span>
+            </td>
+            <td class="num"><span class="${m.mrp > m.selling ? 'mrp-tbl' : ''}">${money(m.mrp)}</span></td>
+            ${showPtrCol ? `<td class="num muted">${money(m.purchase)}</td>` : ''}
+            <td class="num"><b class="ptc-price">${money(m.selling)}</b></td>
+            <td class="num">${disc > 0 ? `<span class="badge b-disc">${disc}% OFF</span><span class="sub">Save ${money(saveAmt)}</span>` : '<span class="muted">—</span>'}</td>
+            <td>${statusBadge(m)}<span class="sub" style="margin-top:4px">Exp ${esc(fmtDate(m.expiry))}</span></td>
             <td class="num"><span class="row-view-btn"><i class="fa-solid fa-eye"></i>View</span></td>
-          </tr>`).join('')}
+          </tr>`;
+        }).join('')}
       </tbody>
     </table>`;
   };
@@ -402,18 +408,63 @@
 
   /* ---------- Page: Rate list ---------- */
   if (page === 'rates') {
-    let q = '', cat = '';
+    let q = '', cat = '', avail = '', sort = 'name';
     $('#rcat').innerHTML = '<option value="">All categories</option>' + cats().map(c => `<option>${esc(c)}</option>`).join('');
     const p = S.showPtr;
     $('#ptrNote').textContent = p ? 'PTR = Price to Retailer (purchase rate). PTC = Price to Customer (our selling rate).' : 'Selling rate is the price you pay at the counter.';
+
+    if ($('#rateSummary')) {
+      const inStk = DATA.meds.filter(m => m.stock > 0).length;
+      const avgD = DATA.meds.length ? Math.round(DATA.meds.reduce((a, m) => a + discountPct(m), 0) / DATA.meds.length) : 0;
+      const maxD = DATA.meds.length ? Math.max(...DATA.meds.map(discountPct)) : 0;
+      const K = (ico, c, val, lbl) => `<div class="card kpi"><span class="ki tint" style="--c:${c}"><i class="fa-solid ${ico}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
+      $('#rateSummary').innerHTML =
+        K('fa-pills', '#0f766e', DATA.meds.length, 'Total medicines listed') +
+        K('fa-circle-check', '#16a34a', `${inStk} / ${DATA.meds.length}`, 'Currently in stock') +
+        K('fa-percent', '#d97706', `${avgD}% avg`, 'Discount below MRP') +
+        K('fa-tags', '#0284c7', `Up to ${maxD}%`, 'Maximum savings');
+    }
+
+    const rChips = $('#rChips');
+    const drawChips = () => {
+      if (!rChips) return;
+      rChips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-rcat="${esc(c)}" style="--c:${c ? catColor(c) : 'var(--mut)'}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All Categories'}</button>`).join('');
+    };
+
+    const getFiltered = () => {
+      const list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat) && (!avail || (avail === 'in' ? m.stock > 0 : avail === 'rx' ? m.rx : !m.rx)));
+      return list.sort(sort === 'low' ? (a, b) => a.selling - b.selling : sort === 'high' ? (a, b) => b.selling - a.selling : sort === 'disc' ? (a, b) => discountPct(b) - discountPct(a) : (a, b) => a.name.localeCompare(b.name));
+    };
+
     const draw = () => {
-      const list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat)).sort((a, b) => a.name.localeCompare(b.name));
-      if ($('#rateCount')) $('#rateCount').textContent = `${list.length} of ${DATA.meds.length} medicines`;
+      const list = getFiltered();
+      if ($('#rateCount')) $('#rateCount').textContent = `Showing ${list.length} of ${DATA.meds.length} medicines`;
       $('#rateTable').innerHTML = medTableHtml(list, p);
     };
+
+    if (rChips) {
+      rChips.addEventListener('click', e => {
+        const b = e.target.closest('[data-rcat]'); if (!b) return;
+        cat = b.dataset.rcat; $('#rcat').value = cat; drawChips(); draw();
+      });
+    }
     $('#rq').addEventListener('input', e => { q = e.target.value; draw(); });
-    $('#rcat').addEventListener('change', e => { cat = e.target.value; draw(); });
+    $('#rcat').addEventListener('change', e => { cat = e.target.value; drawChips(); draw(); });
+    if ($('#ravail')) $('#ravail').addEventListener('change', e => { avail = e.target.value; draw(); });
+    if ($('#rsort')) $('#rsort').addEventListener('change', e => { sort = e.target.value; draw(); });
+    if ($('#csvBtn')) $('#csvBtn').addEventListener('click', () => {
+      const list = getFiltered();
+      const qv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const head = ['#', 'Medicine', 'Salt', 'Company', 'Category', 'Pack', 'MRP', ...(p ? ['PTR'] : []), 'Selling (PTC)', 'Discount %', 'GST %', 'Stock', 'Expiry'].map(qv).join(',');
+      const rows = list.map((m, i) => [i + 1, m.name, m.generic, m.company, m.category, m.pack, m.mrp, ...(p ? [m.purchase] : []), m.selling, discountPct(m), m.gst, m.stock, m.expiry].map(qv).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = `sanjeevani-rate-list-${todayStr()}.csv`;
+      a.click();
+      toast('Rate list CSV downloaded');
+    });
     $('#printBtn').addEventListener('click', () => window.print());
+    drawChips();
     draw();
   }
 
