@@ -37,7 +37,7 @@
             <option value="">All</option>
             ${hdrCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
           </select>
-          <input name="q" type="search" placeholder="Search medicines, salts or company..." aria-label="Search medicines">
+          <input name="q" type="search" placeholder="Search medicine or salt..." aria-label="Search medicines">
           <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>
         <div class="nika-top-actions">
