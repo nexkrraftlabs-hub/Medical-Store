@@ -13,23 +13,38 @@
     ['index.html', 'Home', 'fa-house', 'home'],
     ['medicines.html', 'Medicines', 'fa-pills', 'medicines'],
     ['rate-list.html', 'Rate List', 'fa-tags', 'rates'],
+    ['about.html', 'About', 'fa-circle-info', 'about'],
+    ['blog.html', 'Blog', 'fa-newspaper', 'blog'],
+    ['contact.html', 'Contact', 'fa-envelope', 'contact']
+  ];
+  const MORE = [
+    ['reviews.html', 'Reviews', 'fa-star', 'reviews'],
+    ['faq.html', 'FAQ', 'fa-circle-question', 'faq'],
+    ['gallery.html', 'Gallery', 'fa-images', 'gallery'],
     ['privacy-policy.html', 'Privacy Policy', 'fa-shield-halved', 'privacy'],
     ['terms.html', 'Terms', 'fa-file-contract', 'terms']
   ];
+  const link = ([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><i class="fa-solid ${i}"></i>${l}</a>`;
+  const moreActive = MORE.some(m => m[3] === page);
   $('#site-header').outerHTML = `
   <header class="hdr"><div class="container">
     <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
       <span>${esc(S.name)}<small>DL ${esc(S.lic20)}</small></span></a>
-    <nav class="nav" id="nav">${NAV.map(([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><i class="fa-solid ${i}"></i>${l}</a>`).join('')}</nav>
+    <nav class="nav" id="nav">${NAV.map(link).join('')}
+      <div class="more"><button class="more-btn ${moreActive ? 'active' : ''}" id="moreBtn" aria-expanded="false" aria-haspopup="true"><i class="fa-solid fa-ellipsis"></i>More<i class="fa-solid fa-chevron-down caret"></i></button>
+        <div class="drop" id="drop">${MORE.map(link).join('')}</div></div>
+    </nav>
     <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
   </div></header>`;
-  const menuBtn = $('#menuBtn'), nav = $('#nav');
+  const menuBtn = $('#menuBtn'), nav = $('#nav'), moreBtn = $('#moreBtn'), drop = $('#drop');
   menuBtn.addEventListener('click', () => {
     const o = nav.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', o);
     menuBtn.innerHTML = `<i class="fa-solid ${o ? 'fa-xmark' : 'fa-bars'}"></i>`;
   });
+  moreBtn.addEventListener('click', e => { e.stopPropagation(); const o = drop.classList.toggle('open'); moreBtn.setAttribute('aria-expanded', o); });
+  document.addEventListener('click', e => { if (!e.target.closest('.more')) { drop.classList.remove('open'); moreBtn.setAttribute('aria-expanded', false); } });
 
   /* ---------- Footer ---------- */
   const tel = S.phone.replace(/\s/g, '');
@@ -50,11 +65,15 @@
         <li><a href="index.html"><i class="fa-solid fa-chevron-right"></i>Home</a></li>
         <li><a href="medicines.html"><i class="fa-solid fa-chevron-right"></i>Medicines</a></li>
         <li><a href="rate-list.html"><i class="fa-solid fa-chevron-right"></i>Rate List</a></li>
-        <li><a href="index.html#licence"><i class="fa-solid fa-chevron-right"></i>Licence info</a></li></ul></div>
-      <div class="links"><h4>Legal</h4><ul>
+        <li><a href="about.html"><i class="fa-solid fa-chevron-right"></i>About us</a></li>
+        <li><a href="blog.html"><i class="fa-solid fa-chevron-right"></i>Blog</a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i>Contact</a></li></ul></div>
+      <div class="links"><h4>Help</h4><ul>
+        <li><a href="reviews.html"><i class="fa-solid fa-chevron-right"></i>Reviews</a></li>
+        <li><a href="faq.html"><i class="fa-solid fa-chevron-right"></i>FAQ</a></li>
+        <li><a href="gallery.html"><i class="fa-solid fa-chevron-right"></i>Gallery</a></li>
         <li><a href="privacy-policy.html"><i class="fa-solid fa-chevron-right"></i>Privacy Policy</a></li>
         <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i>Terms</a></li>
-        <li><a href="rate-list.html"><i class="fa-solid fa-chevron-right"></i>Price policy</a></li>
         <li><a href="admin.html"><i class="fa-solid fa-chevron-right"></i>Admin panel</a></li></ul></div>
       <div class="contact info"><h4>Contact us</h4><ul>
         <li><i class="fa-solid fa-location-dot"></i><span>${esc(S.address)}</span></li>
@@ -233,12 +252,12 @@
   }
 
   /* ---------- Reveal on scroll ---------- */
-  const rv = $$('.reveal');
+  const reveal = () => { const rv = $$('.reveal:not(.in)');
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
     rv.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; ro.observe(el); });
-  } else rv.forEach(el => el.classList.add('in'));
+  } else rv.forEach(el => el.classList.add('in')); };
 
   drawQR();
-  window.SITE = { toast };
+  window.SITE = { DATA, S, $, $$, toast, openModal, closeModal, medCard, drawQR, reveal, save: () => DB.save(DATA) };
 })();

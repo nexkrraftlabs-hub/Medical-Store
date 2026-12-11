@@ -10,11 +10,19 @@ Pure HTML + CSS + vanilla JS + Font Awesome. No build step.
 | rate-list.html | Rate list: MRP, PTR, PTC (selling), discount, availability, print |
 | privacy-policy.html | Privacy policy |
 | terms.html | Terms and conditions |
+| about.html | About us: story, mission, vision, stats, pharmacist, licence |
+| contact.html | Contact details, map, enquiry form (Admin → Messages mein aata hai) |
+| reviews.html | Rating summary, customer review form (turant add hota hai), all reviews |
+| faq.html | Searchable FAQ accordion with categories |
+| gallery.html | Store photos, certificates, hospital affiliation + lightbox |
+| blog.html | Blog list; `blog.html?id=N` se article page |
 | admin.html | Admin panel (nav ke shield icon se khulta hai, login nahi hai) |
 
 ## Admin panel
 Dashboard, Medicines (add/edit/delete), Rate list (purchase / selling / MRP inline edit, bulk discount, CSV export),
 Weekly stock update, Store & licence settings (pharmacist photo upload), Website QR (PNG download / print), Backup & reset.
+Website content: About page edit, Blog (cover image upload, draft/publish), Gallery & certificates (multi image upload / drag-drop),
+Reviews (hide / show / delete / add), FAQ (add / edit / reorder / delete), Messages (contact form inbox, WhatsApp reply).
 
 ## Cloudflare Pages par deploy
 1. dash.cloudflare.com → Workers & Pages → Create → Pages → **Upload assets**.
@@ -27,6 +35,9 @@ Ya GitHub repo mein push karke Pages se connect karo (Framework: None, Build com
 ## Important (live karne se pehle)
 - Demo data browser ke **localStorage** mein save hota hai: admin changes sirf usi browser mein dikhenge.
   Real store ke liye backend lagao (Cloudflare D1 + Pages Functions, ya Firebase).
+- Customer reviews aur contact messages bhi abhi sirf usi browser mein save hote hain jahan se submit hue. Sabko dikhane ke liye backend zaroori hai.
+- Images localStorage mein ~5 MB limit tak hi save ho sakti hain; live version mein Cloudflare R2 / storage use karo.
+- Sample reviews aur sample certificates live karne se pehle Admin se delete / replace karo.
 - Admin panel public hai. **Cloudflare Zero Trust → Access** se `/admin.html` ko email OTP se protect karo.
 - Licence numbers, naam, prices sab sample hain. Privacy / Terms lawyer se review karwao.
 - UPFSDA ke official order se required fields match kar lo.

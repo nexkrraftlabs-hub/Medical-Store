@@ -16,7 +16,7 @@
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); $('#sidebar').classList.remove('open'); } });
   const toast = (msg, icon = 'fa-circle-check') => { const t = $('#toast'); t.querySelector('i').className = 'fa-solid ' + icon; t.querySelector('span').textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
-  const persist = msg => { if (!DB.save(D)) toast('Browser storage blocked: changes will be lost on reload', 'fa-triangle-exclamation'); else if (msg) toast(msg); };
+  const persist = msg => { const ok = DB.save(D); if (!ok) toast('Storage full or blocked. Use smaller images or delete old ones.', 'fa-triangle-exclamation'); else if (msg) toast(msg); return ok; };
   const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const badge = m => { const s = stockStatus(m); return `<span class="badge b-${s.key}"><i class="fa-solid ${s.icon}"></i>${s.label}</span>`; };
   const expBadge = m => { const n = monthsToExpiry(m); return n < 0 ? `<span class="badge b-out">Expired ${esc(fmtDate(m.expiry))}</span>` : n <= 3 ? `<span class="badge b-low">${esc(fmtDate(m.expiry))}</span>` : esc(fmtDate(m.expiry)); };
@@ -30,6 +30,12 @@
     medicines: ['Medicines', 'Add, edit and remove medicines'],
     rates: ['Rate list', 'Purchase rate (PTR), selling rate (PTC) and margin'],
     stock: ['Weekly stock update', 'Update stock, batch and expiry every week'],
+    about: ['About page', 'Story, mission and vision shown on the About page'],
+    blog: ['Blog', 'Write and publish health articles with cover images'],
+    gallery: ['Gallery & certificates', 'Store photos, licences, certificates and hospital affiliation'],
+    reviews: ['Reviews', 'Customer reviews: hide, delete or add'],
+    faq: ['FAQ', 'Questions and answers shown on the FAQ page'],
+    messages: ['Messages', 'Enquiries from the Contact page'],
     store: ['Store & licence', 'Details shown on the public website'],
     qr: ['Website QR', 'Download and print the QR for your counter'],
     data: ['Backup & data', 'Export, import or reset data']
@@ -54,6 +60,10 @@
     $('#cntAlert').textContent = alerts || '';
     $('#cntAlert').style.display = alerts ? '' : 'none';
     document.title = 'Admin Panel | ' + D.store.name;
+    const um = D.messages.filter(m => !m.read).length;
+    $('#cntMsg').textContent = um || ''; $('#cntMsg').style.display = um ? '' : 'none';
+    const nr = D.reviews.filter(r => r.date === todayStr()).length;
+    $('#cntRev').textContent = nr ? nr + ' new' : ''; $('#cntRev').style.display = nr ? '' : 'none';
   };
 
   /* ---------- Sections ---------- */
@@ -258,6 +268,163 @@
     <div class="notice" style="margin-top:20px"><i class="fa-solid fa-circle-info"></i><div class="small">In this demo, data is saved in this browser only. For a live store, connect a database (for example Cloudflare D1 or Firebase) so changes show for every visitor, and protect this panel with a login.</div></div>`;
   };
 
+
+  /* ===================== Website content ===================== */
+  let pendingImg = null;
+  const btnIco = (act, id, icon, title, color = '') => `<button class="icon-btn" style="width:38px;height:38px;display:inline-grid;${color ? 'color:' + color : ''}" data-act="${act}" data-id="${id}" title="${title}" aria-label="${title}"><i class="fa-solid ${icon}"></i></button>`;
+
+  /* About */
+  V.about = () => {
+    $('#topActions').innerHTML = `<a class="btn ghost" href="about.html" target="_blank"><i class="fa-solid fa-eye"></i><span>View page</span></a>`;
+    const a = D.about;
+    const t = (k, l, rows = 3, hint = '') => `<label class="field full">${l}${hint ? `<span class="hint">${hint}</span>` : ''}<textarea class="input" name="${k}" rows="${rows}" required>${esc(a[k])}</textarea></label>`;
+    return `<form id="aboutForm" class="card"><div class="form-grid">
+      <label class="field">Established (year)<input class="input" name="established" value="${esc(a.established)}" required maxlength="4" inputmode="numeric"></label>
+      <label class="field">Happy customers<input class="input" name="customers" value="${esc(a.customers)}" required></label>
+      <label class="field full">Affiliated hospital<input class="input" name="hospital" value="${esc(a.hospital)}" required></label>
+      ${t('intro', 'Introduction', 3)}${t('story', 'Our story', 4)}${t('mission', 'Mission', 2)}${t('vision', 'Vision', 2)}
+      <p class="small muted full"><i class="fa-solid fa-circle-info"></i> The About page photo is the first image in Gallery → Store photos.</p>
+      <div class="btn-row full"><button class="btn"><i class="fa-solid fa-floppy-disk"></i>Save About page</button></div></div></form>`;
+  };
+
+  /* Reviews */
+  V.reviews = () => {
+    $('#topActions').innerHTML = `<button class="btn" data-act="addRev"><i class="fa-solid fa-plus"></i><span>Add review</span></button>`;
+    const R = [...D.reviews].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), vis = R.filter(r => r.visible !== false);
+    const avg = vis.length ? vis.reduce((x, r) => x + r.rating, 0) / vis.length : 0;
+    const K = (icon, c, val, lbl) => `<div class="card kpi"><span class="ki tint" style="--c:${c}"><i class="fa-solid ${icon}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
+    return `<div class="grid g4" style="margin-bottom:18px">${K('fa-star', '#d97706', vis.length ? avg.toFixed(1) : '—', 'Average rating')}${K('fa-comments', '#0f766e', R.length, 'Total reviews')}${K('fa-eye', '#0284c7', vis.length, 'Visible on website')}${K('fa-eye-slash', '#64748b', R.length - vis.length, 'Hidden')}</div>
+      <div class="table-wrap">${R.length ? `<table><thead><tr><th>Rating</th><th>Customer</th><th>Review</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
+      ${R.map(r => `<tr style="${r.visible === false ? 'opacity:.6' : ''}"><td><span class="stars">${stars(r.rating)}</span></td><td><b>${esc(r.name)}</b><span class="sub">${esc(r.city || '')}</span></td><td style="min-width:260px;max-width:420px">${esc(r.text)}</td><td class="nowrap">${esc(fmtDate(r.date))}</td>
+        <td>${r.visible === false ? '<span class="badge b-gray"><i class="fa-solid fa-eye-slash"></i>Hidden</span>' : '<span class="badge b-ok"><i class="fa-solid fa-eye"></i>Visible</span>'}${r.sample ? ' <span class="badge b-low">Sample</span>' : ''}</td>
+        <td class="num nowrap">${btnIco('toggleRev', r.id, r.visible === false ? 'fa-eye' : 'fa-eye-slash', r.visible === false ? 'Show on website' : 'Hide from website')} ${btnIco('delRev', r.id, 'fa-trash', 'Delete review', 'var(--red)')}</td></tr>`).join('')}</tbody></table>` : empty('No reviews yet.')}</div>`;
+  };
+  const revForm = () => `<form id="revAdminForm" class="form-grid">
+    <label class="field">Customer name<input class="input" name="name" required maxlength="40"></label>
+    <label class="field">City / area<input class="input" name="city" maxlength="40"></label>
+    <label class="field">Rating<select class="select" name="rating" style="width:100%">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} star${n > 1 ? 's' : ''}</option>`).join('')}</select></label>
+    <label class="field">Date<input class="input" type="date" name="date" value="${todayStr()}" required></label>
+    <label class="field full">Review<textarea class="input" name="text" rows="4" required minlength="10"></textarea></label>
+    <p class="small muted full">Add only real feedback you received from a customer (for example on paper or WhatsApp).</p>
+    <div class="btn-row full"><button class="btn"><i class="fa-solid fa-floppy-disk"></i>Add review</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`;
+
+  /* FAQ */
+  V.faq = () => {
+    $('#topActions').innerHTML = `<button class="btn" data-act="addFaq"><i class="fa-solid fa-plus"></i><span>Add FAQ</span></button>`;
+    return D.faqs.length ? D.faqs.map((f, i) => `<div class="card" style="margin-bottom:12px;display:flex;gap:16px;align-items:flex-start">
+      <span class="ki tint" style="--c:#0f766e;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none"><i class="fa-solid fa-circle-question"></i></span>
+      <div style="flex:1"><span class="badge b-gray">${esc(f.category)}</span><h3 style="margin:8px 0 4px">${esc(f.q)}</h3><p class="muted small">${esc(f.a)}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${i > 0 ? btnIco('faqUp', f.id, 'fa-arrow-up', 'Move up') : ''}${i < D.faqs.length - 1 ? btnIco('faqDown', f.id, 'fa-arrow-down', 'Move down') : ''}${btnIco('editFaq', f.id, 'fa-pen', 'Edit')}${btnIco('delFaq', f.id, 'fa-trash', 'Delete', 'var(--red)')}</div></div>`).join('')
+      : `<div class="card">${empty('No FAQs yet. Add your first question.')}</div>`;
+  };
+  const faqForm = f => { f = f || { category: '', q: '', a: '' }; const cs = [...new Set(D.faqs.map(x => x.category))];
+    return `<form id="faqForm" data-id="${f.id || ''}" class="form-grid">
+      <label class="field full">Category<input class="input" name="category" list="faqCats" value="${esc(f.category)}" required><datalist id="faqCats">${cs.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label class="field full">Question<input class="input" name="q" value="${esc(f.q)}" required></label>
+      <label class="field full">Answer<textarea class="input" name="a" rows="5" required>${esc(f.a)}</textarea></label>
+      <div class="btn-row full"><button class="btn"><i class="fa-solid fa-floppy-disk"></i>Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`; };
+
+  /* Gallery */
+  let gType = '';
+  V.gallery = () => {
+    $('#topActions').innerHTML = `<a class="btn ghost" href="gallery.html" target="_blank"><i class="fa-solid fa-eye"></i><span>View page</span></a>`;
+    const list = D.gallery.filter(g => !gType || g.type === gType).sort((a, b) => b.date.localeCompare(a.date));
+    return `<div class="card" style="margin-bottom:20px">
+        <div class="form-grid" style="align-items:end">
+          <label class="field">Upload to section<select class="select" id="upType" style="width:100%">${Object.entries(GALLERY_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+          <p class="small muted">Store photos, licence / pharmacist certificates, or hospital affiliation certificates. Images are resized automatically.</p>
+          <label class="drop-zone full" id="dropZone"><i class="fa-solid fa-cloud-arrow-up"></i><b>Click to upload or drag images here</b><span class="small muted">JPG or PNG · multiple files allowed</span><input type="file" id="galUp" accept="image/*" multiple hidden></label>
+        </div></div>
+      <div class="chips">${[['', 'All'], ...Object.entries(GALLERY_TYPES)].map(([k, v]) => `<button class="chip ${k === gType ? 'active' : ''}" data-act="gFilter" data-id="${k}">${v} <span class="small" style="opacity:.7">${k ? D.gallery.filter(g => g.type === k).length : D.gallery.length}</span></button>`).join('')}</div>
+      ${list.length ? `<div class="agal">${list.map(g => `<div class="gi"><img src="${esc(g.img)}" alt="${esc(g.title)}" style="${g.type !== 'store' ? 'object-fit:contain;background:#fffdf6' : ''}"><div class="gb"><div><b>${esc(g.title)}</b><div class="small muted">${esc(GALLERY_TYPES[g.type])}</div></div><div style="display:flex;gap:6px">${btnIco('editGal', g.id, 'fa-pen', 'Edit')}${btnIco('delGal', g.id, 'fa-trash', 'Delete', 'var(--red)')}</div></div></div>`).join('')}</div>` : `<div class="card">${empty('No images in this section.')}</div>`}`;
+  };
+  const galForm = g => `<form id="galForm" data-id="${g.id}" class="form-grid">
+    <div class="full"><img class="img-prev" id="imgPrev" src="${esc(g.img)}" alt="" style="object-fit:contain"></div>
+    <label class="field full">Replace image (optional)<input type="file" class="input" id="imgIn" accept="image/*"></label>
+    <label class="field">Title<input class="input" name="title" value="${esc(g.title)}" required></label>
+    <label class="field">Section<select class="select" name="type" style="width:100%">${Object.entries(GALLERY_TYPES).map(([k, v]) => `<option value="${k}" ${k === g.type ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="field full">Description<input class="input" name="desc" value="${esc(g.desc || '')}"></label>
+    <div class="btn-row full"><button class="btn"><i class="fa-solid fa-floppy-disk"></i>Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`;
+  const uploadGallery = async files => {
+    const type = $('#upType').value, imgs = [...files].filter(f => f.type.startsWith('image/'));
+    if (!imgs.length) return toast('Please choose image files', 'fa-triangle-exclamation');
+    toast(`Uploading ${imgs.length} image${imgs.length > 1 ? 's' : ''}...`, 'fa-spinner');
+    const added = [];
+    for (const f of imgs) {
+      try { const img = await resizeImage(f, 1400); const it = { id: nextIdOf(D.gallery), type, title: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), desc: '', img, date: todayStr() }; D.gallery.push(it); added.push(it); } catch (e) { /* skip bad file */ }
+    }
+    if (!persist(`${added.length} image${added.length > 1 ? 's' : ''} added`)) { D.gallery = D.gallery.filter(g => !added.includes(g)); }
+    gType = type; render();
+  };
+
+  /* Blog */
+  V.blog = () => {
+    $('#topActions').innerHTML = `<button class="btn" data-act="addPost"><i class="fa-solid fa-plus"></i><span>New post</span></button>`;
+    const B = [...D.blog].sort((a, b) => b.date.localeCompare(a.date));
+    return `<div class="table-wrap">${B.length ? `<table><thead><tr><th>Post</th><th>Category</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
+      ${B.map(b => `<tr><td><div style="display:flex;gap:12px;align-items:center"><img class="thumb" src="${esc(b.cover)}" alt=""><div><b>${esc(b.title)}</b><span class="sub">${esc(b.excerpt).slice(0, 80)}${b.excerpt.length > 80 ? '…' : ''}</span></div></div></td><td class="nowrap">${esc(b.category)}</td><td class="nowrap">${esc(fmtDate(b.date))}</td>
+        <td>${b.published ? '<span class="badge b-ok">Published</span>' : '<span class="badge b-gray">Draft</span>'}</td>
+        <td class="num nowrap"><a class="icon-btn" style="width:38px;height:38px;display:inline-grid" href="blog.html?id=${b.id}" target="_blank" title="View" aria-label="View post"><i class="fa-solid fa-eye"></i></a> ${btnIco('editPost', b.id, 'fa-pen', 'Edit')} ${btnIco('delPost', b.id, 'fa-trash', 'Delete', 'var(--red)')}</td></tr>`).join('')}</tbody></table>` : empty('No posts yet. Write your first article.')}</div>`;
+  };
+  const postForm = b => {
+    const isNew = !b; b = b || { title: '', category: '', date: todayStr(), author: D.store.pharmacist + ', ' + D.store.qualification, cover: '', excerpt: '', content: '', published: true };
+    pendingImg = b.cover || null;
+    const cs = [...new Set(D.blog.map(x => x.category))];
+    return `<form id="postForm" data-id="${isNew ? '' : b.id}" class="form-grid">
+      <div class="field full"><span>Cover image</span>
+        <img class="img-prev" id="imgPrev" src="${esc(b.cover || phCover('Cover image', '#94a3b8', '#cbd5e1', 'Upload a photo'))}" alt="">
+        <input type="file" class="input" id="imgIn" accept="image/*" style="margin-top:8px"><span class="hint">Leave empty to use a coloured cover with the category name.</span></div>
+      <label class="field full">Title<input class="input" name="title" value="${esc(b.title)}" required maxlength="120"></label>
+      <label class="field">Category<input class="input" name="category" list="bCats" value="${esc(b.category)}" required><datalist id="bCats">${cs.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label class="field">Date<input class="input" type="date" name="date" value="${esc(b.date)}" required></label>
+      <label class="field full">Author<input class="input" name="author" value="${esc(b.author || '')}"></label>
+      <label class="field full">Short summary<textarea class="input" name="excerpt" rows="2" required maxlength="240">${esc(b.excerpt)}</textarea></label>
+      <label class="field full">Article<span class="hint">Blank line = new paragraph · start a line with "## " for a heading · "- " for bullet points</span><textarea class="input" name="content" rows="12" required>${esc(b.content)}</textarea></label>
+      <label class="check full"><input type="checkbox" name="published" ${b.published ? 'checked' : ''}>Published (visible on website)</label>
+      <div class="btn-row full"><button class="btn"><i class="fa-solid fa-floppy-disk"></i>${isNew ? 'Publish post' : 'Save changes'}</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`;
+  };
+
+  /* Messages */
+  V.messages = () => {
+    $('#topActions').innerHTML = D.messages.some(m => !m.read) ? `<button class="btn ghost" data-act="readAll"><i class="fa-solid fa-check-double"></i><span>Mark all read</span></button>` : '';
+    const M = [...D.messages].sort((a, b) => b.id - a.id);
+    return M.length ? M.map(m => `<div class="card ${m.read ? '' : 'unread'}" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+        <div style="display:flex;gap:12px;align-items:center"><span class="ini" style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--pri);flex:none">${esc((m.name || '?')[0].toUpperCase())}</span>
+          <div><b>${esc(m.name)}</b> ${m.read ? '' : '<span class="badge b-ok">New</span>'}<div class="small muted">${esc(m.phone)}${m.email ? ' · ' + esc(m.email) : ''} · ${esc(fmtDate(m.date))} ${esc(m.time || '')}</div></div></div>
+        <span class="badge b-gray">${esc(m.subject)}</span></div>
+      <p style="margin:14px 0;color:var(--ink2);white-space:pre-wrap">${esc(m.message)}</p>
+      <div class="btn-row"><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(m.phone).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}"><i class="fa-brands fa-whatsapp"></i>Reply</a><a class="btn ghost sm" href="tel:${esc(m.phone)}"><i class="fa-solid fa-phone"></i>Call</a>
+        <button class="btn ghost sm" data-act="toggleMsg" data-id="${m.id}"><i class="fa-solid ${m.read ? 'fa-envelope' : 'fa-envelope-open'}"></i>Mark ${m.read ? 'unread' : 'read'}</button><button class="btn danger sm" data-act="delMsg" data-id="${m.id}"><i class="fa-solid fa-trash"></i>Delete</button></div></div>`).join('')
+      : `<div class="card">${empty('No messages yet. Enquiries from the Contact page will appear here.')}</div>`;
+  };
+
+  const confirmBox = (title, text, act, id) => openModal(title, `<p>${text}</p><div class="btn-row" style="margin-top:20px"><button class="btn" style="background:var(--red)" data-act="${act}" data-id="${id}"><i class="fa-solid fa-trash"></i>Delete</button><button class="btn ghost" data-close>Cancel</button></div>`);
+  const moveFaq = (id, dir) => { const i = D.faqs.findIndex(f => f.id === id), j = i + dir; if (j < 0 || j >= D.faqs.length) return; [D.faqs[i], D.faqs[j]] = [D.faqs[j], D.faqs[i]]; persist(); render(); };
+  const CONTENT_ACTIONS = {
+    addRev: () => openModal('Add review', revForm()),
+    toggleRev: b => { const r = D.reviews.find(x => x.id === +b.dataset.id); r.visible = r.visible === false; persist(r.visible ? 'Review is visible' : 'Review hidden'); render(); },
+    delRev: b => confirmBox('Delete review?', 'This review will be removed permanently.', 'delRevYes', b.dataset.id),
+    delRevYes: b => { D.reviews = D.reviews.filter(r => r.id !== +b.dataset.id); persist('Review deleted'); closeModal(); render(); },
+    addFaq: () => openModal('Add FAQ', faqForm()),
+    editFaq: b => openModal('Edit FAQ', faqForm(D.faqs.find(f => f.id === +b.dataset.id))),
+    delFaq: b => confirmBox('Delete FAQ?', 'This question will be removed from the FAQ page.', 'delFaqYes', b.dataset.id),
+    delFaqYes: b => { D.faqs = D.faqs.filter(f => f.id !== +b.dataset.id); persist('FAQ deleted'); closeModal(); render(); },
+    faqUp: b => moveFaq(+b.dataset.id, -1), faqDown: b => moveFaq(+b.dataset.id, 1),
+    gFilter: b => { gType = b.dataset.id; render(); },
+    editGal: b => { const g = D.gallery.find(x => x.id === +b.dataset.id); pendingImg = g.img; openModal('Edit image', galForm(g)); },
+    delGal: b => confirmBox('Delete image?', 'This image will be removed from the gallery.', 'delGalYes', b.dataset.id),
+    delGalYes: b => { D.gallery = D.gallery.filter(g => g.id !== +b.dataset.id); persist('Image deleted'); closeModal(); render(); },
+    addPost: () => openModal('New blog post', postForm()),
+    editPost: b => openModal('Edit blog post', postForm(D.blog.find(x => x.id === +b.dataset.id))),
+    delPost: b => confirmBox('Delete post?', 'This article will be removed from the blog.', 'delPostYes', b.dataset.id),
+    delPostYes: b => { D.blog = D.blog.filter(x => x.id !== +b.dataset.id); persist('Post deleted'); closeModal(); render(); },
+    toggleMsg: b => { const m = D.messages.find(x => x.id === +b.dataset.id); m.read = !m.read; persist(); render(); },
+    delMsg: b => confirmBox('Delete message?', 'This message will be removed.', 'delMsgYes', b.dataset.id),
+    delMsgYes: b => { D.messages = D.messages.filter(m => m.id !== +b.dataset.id); persist('Message deleted'); closeModal(); render(); },
+    readAll: () => { D.messages.forEach(m => m.read = true); persist('All messages marked read'); render(); }
+  };
+
   /* ---------- Render ---------- */
   const render = () => {
     content.innerHTML = V[sec]();
@@ -313,6 +480,7 @@
     reset: () => openModal('Reset demo data?', `<p>All medicines, rates and store details will go back to the sample data.</p><div class="btn-row" style="margin-top:20px"><button class="btn" style="background:var(--red)" data-act="resetYes"><i class="fa-solid fa-rotate-left"></i>Reset</button><button class="btn ghost" data-close>Cancel</button></div>`),
     resetYes: () => { D = DB.reset(); persist('Demo data restored'); closeModal(); render(); }
   };
+  Object.assign(A, CONTENT_ACTIONS);
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && A[b.dataset.act]) { e.preventDefault(); A[b.dataset.act](b); } });
 
   /* ---------- Inputs ---------- */
@@ -364,6 +532,14 @@
       r.readAsDataURL(t.files[0]);
     }
 
+    // Gallery bulk upload
+    if (t.id === 'galUp' && t.files.length) { uploadGallery(t.files); }
+
+    // Image picker inside blog / gallery modals
+    if (t.id === 'imgIn' && t.files[0]) {
+      resizeImage(t.files[0], 1400).then(img => { pendingImg = img; $('#imgPrev').src = img; }, () => toast('Could not read image', 'fa-triangle-exclamation'));
+    }
+
     // Import backup
     if (t.id === 'importIn' && t.files[0]) {
       t.files[0].text().then(txt => {
@@ -372,6 +548,10 @@
       });
     }
   });
+
+  /* ---------- Drag & drop for gallery ---------- */
+  ['dragover', 'dragenter'].forEach(ev => document.addEventListener(ev, e => { const z = e.target.closest && e.target.closest('#dropZone'); if (z) { e.preventDefault(); z.classList.add('over'); } }));
+  ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { const z = e.target.closest && e.target.closest('#dropZone'); if (z) { e.preventDefault(); z.classList.remove('over'); if (ev === 'drop') uploadGallery(e.dataTransfer.files); } }));
 
   /* ---------- Forms ---------- */
   document.addEventListener('submit', e => {
@@ -388,6 +568,20 @@
       if (id) Object.assign(D.meds.find(m => m.id === id), d);
       else { d.id = D.nextId++; D.meds.push(d); }
       persist(id ? 'Medicine updated' : 'Medicine added'); closeModal(); render();
+    }
+    const fd = () => { const d = Object.fromEntries(new FormData(f)); Object.keys(d).forEach(k => d[k] = String(d[k]).trim()); return d; };
+    if (f.id === 'aboutForm') { Object.assign(D.about, fd()); persist('About page saved'); render(); }
+    if (f.id === 'revAdminForm') { const d = fd(); D.reviews.push({ id: nextIdOf(D.reviews), name: d.name, city: d.city, rating: +d.rating, text: d.text, date: d.date, visible: true }); persist('Review added'); closeModal(); render(); }
+    if (f.id === 'faqForm') { const d = fd(), id = +f.dataset.id; if (id) Object.assign(D.faqs.find(x => x.id === id), d); else D.faqs.push({ id: nextIdOf(D.faqs), ...d }); persist(id ? 'FAQ updated' : 'FAQ added'); closeModal(); render(); }
+    if (f.id === 'galForm') { const d = fd(), g = D.gallery.find(x => x.id === +f.dataset.id), old = { ...g }; Object.assign(g, d, { img: pendingImg || g.img }); if (!persist('Image updated')) Object.assign(g, old); closeModal(); render(); }
+    if (f.id === 'postForm') {
+      const d = fd(), id = +f.dataset.id;
+      d.published = f.published.checked;
+      d.cover = pendingImg || phCover(d.category, '#0f766e', '#14b8a6');
+      let post;
+      if (id) { post = D.blog.find(x => x.id === id); Object.assign(post, d); } else { post = { id: nextIdOf(D.blog), ...d }; D.blog.push(post); }
+      if (!persist(id ? 'Post updated' : (d.published ? 'Post published' : 'Draft saved')) && !id) D.blog = D.blog.filter(x => x !== post);
+      pendingImg = null; closeModal(); render();
     }
     if (f.id === 'storeForm') {
       const d = Object.fromEntries(new FormData(f));

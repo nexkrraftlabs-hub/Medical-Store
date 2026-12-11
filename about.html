@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>About Us | Sanjeevani Medical Store</title>
+<meta name="description" content="About Sanjeevani Medical Store, a licensed retail pharmacy in Hazratganj, Lucknow.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="about">
+<div id="site-header"></div>
+
+<main>
+  <section class="page-hd">
+    <div class="container">
+      <div class="ph-ico"><i class="fa-solid fa-circle-info"></i></div>
+      <div class="crumb"><a href="index.html">Home</a><i class="fa-solid fa-chevron-right" style="font-size:10px"></i><span id="crumbLast">About us</span></div>
+      <h1 id="pageH1">About <span data-s="name"></span></h1>
+      <p id="pageLead">A licensed neighbourhood pharmacy built on genuine medicines, honest prices and caring advice.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-grid">
+      <div class="about-img reveal"><img id="aboutImg" alt="Our store"><div class="since"><b id="aEst"></b><span class="small">Serving since</span></div></div>
+      <div class="reveal"><span class="kicker"><i class="fa-solid fa-heart-pulse"></i>Our story</span><h2>Caring for families since <span id="aEst2"></span></h2>
+        <p id="aIntro" style="margin-top:16px"></p><p id="aStory"></p>
+        <div class="btn-row" style="margin-top:22px"><a href="contact.html" class="btn"><i class="fa-solid fa-envelope"></i>Contact us</a><a href="gallery.html" class="btn ghost"><i class="fa-solid fa-images"></i>View gallery</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="stats" style="margin-top:0"><div class="grid g4">
+    <div class="stat"><span class="si tint" style="--c:#0f766e"><i class="fa-solid fa-users"></i></span><div><b id="aCust"></b><span>Happy customers</span></div></div>
+    <div class="stat"><span class="si tint" style="--c:#7c3aed"><i class="fa-solid fa-pills"></i></span><div><b id="aMeds"></b><span>Medicines listed</span></div></div>
+    <div class="stat"><span class="si tint" style="--c:#d97706"><i class="fa-solid fa-star"></i></span><div><b id="aRating"></b><span>Customer rating</span></div></div>
+    <div class="stat"><span class="si tint" style="--c:#0284c7"><i class="fa-solid fa-calendar-check"></i></span><div><b id="aYears"></b><span>Years of service</span></div></div>
+  </div></div></div>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid g2">
+        <div class="mv reveal"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-bullseye"></i></span><h3>Our mission</h3><p id="aMission"></p></div>
+        <div class="mv reveal"><span class="fi tint" style="--c:#7c3aed"><i class="fa-solid fa-eye"></i></span><h3>Our vision</h3><p id="aVision"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <div class="sec-head center reveal"><span class="kicker"><i class="fa-solid fa-hand-holding-heart"></i>Our values</span><h2>What we stand for</h2></div>
+      <div class="grid g4">
+        <div class="fcard reveal"><span class="fi tint" style="--c:#0f766e"><i class="fa-solid fa-circle-check"></i></span><h3>Genuine only</h3><p>Medicines sourced only from authorised distributors with proper bills.</p></div>
+        <div class="fcard reveal"><span class="fi tint" style="--c:#0284c7"><i class="fa-solid fa-user-doctor"></i></span><h3>Expert advice</h3><p>A registered pharmacist checks every prescription and explains dosage.</p></div>
+        <div class="fcard reveal"><span class="fi tint" style="--c:#d97706"><i class="fa-solid fa-scale-balanced"></i></span><h3>Fair pricing</h3><p>Open rate list, discounts on most medicines, never above MRP.</p></div>
+        <div class="fcard reveal"><span class="fi tint" style="--c:#e11d48"><i class="fa-solid fa-hospital"></i></span><h3>Hospital affiliated</h3><p>Affiliated with <span id="aHosp"></span> for reliable supply.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)" id="aTeam">
+        <div class="card reveal" style="display:flex;gap:20px;align-items:center">
+          <span data-avatar="lg"></span>
+          <div><span class="badge b-ok"><i class="fa-solid fa-circle-check"></i>Registered pharmacist</span><h3 style="font-size:22px;margin-top:10px" data-s="pharmacist"></h3><div class="muted" data-s="qualification"></div><div class="small" style="margin-top:6px">Reg. no. <b data-s="regNo"></b></div></div>
+        </div>
+        <div class="card reveal">
+          <dl class="dl">
+            <dt><i class="fa-solid fa-user-tie"></i>Licence holder</dt><dd data-s="holder"></dd>
+            <dt><i class="fa-solid fa-certificate"></i>DL 20B</dt><dd data-s="lic20"></dd>
+            <dt><i class="fa-solid fa-certificate"></i>DL 21B</dt><dd data-s="lic21"></dd>
+          </dl>
+          <a href="gallery.html?type=certificate" class="btn ghost sm" style="margin-top:14px"><i class="fa-solid fa-file-shield"></i>View certificates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <style>@media(max-width:860px){#aTeam{grid-template-columns:minmax(0,1fr)!important}}</style>
+</main>
+
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pages.js"></script>
+</body>
+</html>
