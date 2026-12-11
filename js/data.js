@@ -95,3 +95,8 @@ const CAT_ICONS = {
   'Allergy': 'fa-head-side-cough', 'Skin Care': 'fa-hand-dots', 'First Aid': 'fa-kit-medical'
 };
 const catIcon = c => CAT_ICONS[c] || 'fa-pills';
+const CAT_COLORS = {
+  'Fever & Pain': '#ef4444', 'Antibiotic': '#7c3aed', 'Diabetes': '#0284c7', 'Heart & BP': '#e11d48',
+  'Stomach Care': '#d97706', 'Vitamins': '#65a30d', 'Allergy': '#0891b2', 'Skin Care': '#db2777', 'First Aid': '#ea580c'
+};
+const catColor = c => CAT_COLORS[c] || '#0f766e';

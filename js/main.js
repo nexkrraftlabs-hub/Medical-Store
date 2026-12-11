@@ -32,28 +32,42 @@
   });
 
   /* ---------- Footer ---------- */
+  const tel = S.phone.replace(/\s/g, '');
+  const wa = 'https://wa.me/' + S.whatsapp;
   $('#site-footer').outerHTML = `
   <footer class="ftr"><div class="container">
     <div class="ftr-grid">
-      <div>
-        <a href="index.html" class="logo" style="color:#fff;margin-bottom:14px"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>${esc(S.name)}</a>
-        <p style="max-width:36ch">${esc(S.tagline)}. Genuine medicines, a registered pharmacist on duty and prices never above MRP.</p>
+      <div class="about">
+        <a href="index.html" class="logo" style="color:#fff"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>${esc(S.name)}</a>
+        <p>${esc(S.tagline)}. Genuine medicines, a registered pharmacist on duty and prices never above MRP.</p>
+        <div class="lic">
+          <span><i class="fa-solid fa-certificate" style="color:#5eead4"></i> DL 20B: <b>${esc(S.lic20)}</b></span>
+          <span><i class="fa-solid fa-certificate" style="color:#5eead4"></i> DL 21B: <b>${esc(S.lic21)}</b></span>
+          <span><i class="fa-solid fa-user-doctor" style="color:#5eead4"></i> ${esc(S.pharmacist)} · <b>${esc(S.regNo)}</b></span>
+        </div>
       </div>
-      <div><h4>Quick links</h4><ul>${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="admin.html">Admin panel</a></li></ul></div>
-      <div><h4>Licence</h4><ul>
-        <li><i class="fa-solid fa-certificate"></i><span>DL 20B: ${esc(S.lic20)}</span></li>
-        <li><i class="fa-solid fa-certificate"></i><span>DL 21B: ${esc(S.lic21)}</span></li>
-        <li><i class="fa-solid fa-user-tie"></i><span>Holder: ${esc(S.holder)}</span></li>
-        <li><i class="fa-solid fa-user-doctor"></i><span>${esc(S.pharmacist)} (${esc(S.regNo)})</span></li></ul></div>
-      <div><h4>Contact</h4><ul>
+      <div class="links"><h4>Quick links</h4><ul>
+        <li><a href="index.html"><i class="fa-solid fa-chevron-right"></i>Home</a></li>
+        <li><a href="medicines.html"><i class="fa-solid fa-chevron-right"></i>Medicines</a></li>
+        <li><a href="rate-list.html"><i class="fa-solid fa-chevron-right"></i>Rate List</a></li>
+        <li><a href="index.html#licence"><i class="fa-solid fa-chevron-right"></i>Licence info</a></li></ul></div>
+      <div class="links"><h4>Legal</h4><ul>
+        <li><a href="privacy-policy.html"><i class="fa-solid fa-chevron-right"></i>Privacy Policy</a></li>
+        <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i>Terms</a></li>
+        <li><a href="rate-list.html"><i class="fa-solid fa-chevron-right"></i>Price policy</a></li>
+        <li><a href="admin.html"><i class="fa-solid fa-chevron-right"></i>Admin panel</a></li></ul></div>
+      <div class="contact info"><h4>Contact us</h4><ul>
         <li><i class="fa-solid fa-location-dot"></i><span>${esc(S.address)}</span></li>
-        <li><i class="fa-solid fa-phone"></i><a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a></li>
+        <li><i class="fa-solid fa-phone"></i><a href="tel:${esc(tel)}">${esc(S.phone)}</a></li>
         <li><i class="fa-solid fa-envelope"></i><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>
-        <li><i class="fa-solid fa-clock"></i><span>${esc(S.hours)}</span></li></ul></div>
+        <li><i class="fa-solid fa-clock"></i><span>${esc(S.hours)}</span></li></ul>
+        <div class="socials"><a href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a><a href="tel:${esc(tel)}" aria-label="Call"><i class="fa-solid fa-phone"></i></a><a href="mailto:${esc(S.email)}" aria-label="Email"><i class="fa-solid fa-envelope"></i></a><a href="https://maps.google.com/?q=${encodeURIComponent(S.address)}" target="_blank" rel="noopener" aria-label="Map"><i class="fa-solid fa-map-location-dot"></i></a></div>
+      </div>
     </div>
-    <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(S.name)}. GSTIN ${esc(S.gstin)}</span>
+    <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(S.name)} · GSTIN ${esc(S.gstin)}</span>
     <span>Demo website with sample data. Licence numbers, names and prices are placeholders.</span></div>
-  </div></footer>`;
+  </div></footer>
+  <a class="wa-float" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`;
 
   /* ---------- Shared UI ---------- */
   document.body.insertAdjacentHTML('beforeend', `
@@ -94,14 +108,18 @@
 
   const statusBadge = m => { const s = stockStatus(m); return `<span class="badge b-${s.key}"><i class="fa-solid ${s.icon}"></i>${s.label}</span>`; };
 
-  const medCard = m => `
+  const medCard = m => {
+    const d = discountPct(m), c = catColor(m.category);
+    return `
     <button class="med" data-med="${m.id}" aria-label="View ${esc(m.name)}">
-      <div class="med-top"><span class="med-ico"><i class="fa-solid ${catIcon(m.category)}"></i></span>
-        <span style="display:flex;gap:6px">${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : ''}${statusBadge(m)}</span></div>
+      ${d > 0 ? `<span class="off-pill">${d}% OFF</span>` : ''}
+      <div class="med-top"><span class="med-ico tint" style="--c:${c}"><i class="fa-solid ${catIcon(m.category)}"></i></span></div>
       <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.generic)} · ${esc(m.company)}</div></div>
+      <div class="tags-row">${statusBadge(m)}${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : ''}<span class="badge b-gray">${esc(m.pack)}</span></div>
       <div class="med-foot"><div><span class="price">${money(m.selling)}</span>${m.mrp > m.selling ? `<span class="mrp">${money(m.mrp)}</span>` : ''}</div>
-        <span class="small muted">${esc(m.pack)}</span></div>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span></div>
     </button>`;
+  };
 
   const medDetail = m => {
     const s = stockStatus(m);
@@ -151,10 +169,19 @@
     });
     $('#catGrid').innerHTML = cats().map(c => {
       const n = DATA.meds.filter(m => m.category === c).length;
-      return `<a class="cat" href="medicines.html?cat=${encodeURIComponent(c)}"><i class="fa-solid ${catIcon(c)}"></i><b>${esc(c)}</b><span>${n} medicine${n > 1 ? 's' : ''}</span></a>`;
+      return `<a class="cat reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}"><span class="ci tint"><i class="fa-solid ${catIcon(c)}"></i></span><i class="fa-solid fa-arrow-right arr"></i><b>${esc(c)}</b><span>${n} medicine${n > 1 ? 's' : ''}</span></a>`;
     }).join('');
     $('#featured').innerHTML = DATA.meds.filter(m => m.stock > 0).slice(0, 8).map(medCard).join('');
-    $('#medCount').textContent = DATA.meds.length;
+    const packs = DATA.meds.reduce((a, m) => a + m.stock, 0);
+    const avgDisc = DATA.meds.length ? Math.round(DATA.meds.reduce((a, m) => a + discountPct(m), 0) / DATA.meds.length) : 0;
+    $('#sMeds').textContent = DATA.meds.length;
+    $('#sCats').textContent = cats().length;
+    $('#sDisc').textContent = avgDisc + '%';
+    $('#fPacks').textContent = packs.toLocaleString('en-IN') + '+';
+    $('#fUpd').textContent = fmtDate(lastUpdate(DATA));
+    $('#ctaWa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent('Hi, I want to check medicine availability.');
+    $('#ctaWa').target = '_blank';
+    $('#ctaCall').href = 'tel:' + S.phone.replace(/\s/g, '');
   }
 
   /* ---------- Page: Medicines ---------- */
@@ -163,7 +190,7 @@
     let q = params.get('q') || '', cat = params.get('cat') || '', sort = 'name', avail = '';
     $('#q').value = q;
     const chips = $('#chips');
-    const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
+    const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}" style="--c:${c ? catColor(c) : 'var(--mut)'}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
     const draw = () => {
       let list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat) && (!avail || (avail === 'in' ? m.stock > 0 : avail === 'rx' ? m.rx : !m.rx)));
       list.sort(sort === 'low' ? (a, b) => a.selling - b.selling : sort === 'high' ? (a, b) => b.selling - a.selling : sort === 'disc' ? (a, b) => discountPct(b) - discountPct(a) : (a, b) => a.name.localeCompare(b.name));
@@ -200,10 +227,17 @@
   if (page === 'privacy' || page === 'terms') {
     const links = $$('.toc a');
     const io = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting) links.forEach(a => a.style.color = a.getAttribute('href') === '#' + en.target.id ? 'var(--pri)' : '');
+      if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
     }), { rootMargin: '-30% 0px -60% 0px' });
     $$('.legal h2[id]').forEach(h => io.observe(h));
   }
+
+  /* ---------- Reveal on scroll ---------- */
+  const rv = $$('.reveal');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; ro.observe(el); });
+  } else rv.forEach(el => el.classList.add('in'));
 
   drawQR();
   window.SITE = { toast };
