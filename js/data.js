@@ -3,7 +3,7 @@
    Data browser ke localStorage mein save hota hai.
    Real deployment mein isse API / database (e.g. Cloudflare D1) se replace karein.
    ========================================================== */
-const DB_KEY = 'sanjeevani_store_v6';
+const DB_KEY = 'sanjeevani_store_v7';
 const LOW_STOCK = 15;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -207,7 +207,7 @@ const DEFAULT_DATA = () => ({
     pharmacist: 'Neha Verma',
     qualification: 'B.Pharm',
     regNo: 'UPPC/2019/12345',
-    photo: '',
+    photo: 'images/pharmacist-neha.jpg',
     phone: '+91 98765 43210',
     whatsapp: '919876543210',
     email: 'care@sanjeevani-demo.in',
