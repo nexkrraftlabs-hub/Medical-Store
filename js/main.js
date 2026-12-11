@@ -180,19 +180,18 @@
   const medImg = m => m.image || 'images/hero-medicines.jpg';
 
   const medCard = m => {
-    const d = discountPct(m), c = catColor(m.category);
+    const d = discountPct(m);
     return `
     <button class="med" data-med="${m.id}" aria-label="View full details for ${esc(m.name)}">
       <div class="med-img-wrap">
         <img src="${esc(medImg(m))}" alt="${esc(m.name)} medicine box" loading="lazy">
         <div class="med-img-badges">
-          <span class="med-img-cat"><i class="fa-solid ${catIcon(m.category)}" style="color:${c}"></i>${esc(m.category)}</span>
-          ${d > 0 ? `<span class="badge b-disc">${d}% OFF</span>` : ''}
+          ${m.rx ? '<span class="badge b-rx">Rx</span>' : '<span></span>'}
+          ${d > 0 ? `<span class="badge b-disc">-${d}%</span>` : ''}
         </div>
       </div>
       <div class="med-body">
-        <div class="tags-row">${statusBadge(m)}${m.rx ? '<span class="badge b-rx"><i class="fa-solid fa-prescription"></i>Rx</span>' : '<span class="badge b-gray">OTC</span>'}</div>
-        <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.generic)} · ${esc(m.company)} · ${esc(m.pack)}</div></div>
+        <div><h3>${esc(m.name)}</h3><div class="meta">${esc(m.pack)} · ${esc(m.company)}</div></div>
         <div class="med-foot"><div><span class="price">${money(m.selling)}</span>${m.mrp > m.selling ? `<span class="mrp">${money(m.mrp)}</span>` : ''}</div>
           <span class="go"><i class="fa-solid fa-arrow-right"></i></span></div>
       </div>
@@ -231,7 +230,7 @@
               </div>
             </td>
             <td class="col-cat">
-              <span class="badge b-gray" style="color:${c}"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
+              <span class="badge b-gray"><i class="fa-solid ${catIcon(m.category)}"></i>${esc(m.category)}</span>
               <span class="sub" style="margin-top:4px">${esc(m.pack)} · GST ${m.gst}%</span>
             </td>
             <td class="num col-mrp"><span class="${m.mrp > m.selling ? 'mrp-tbl' : ''}">${money(m.mrp)}</span></td>
@@ -366,19 +365,16 @@
 
     const dealCard = m => {
       const disc = discountPct(m);
-      const pctStock = Math.min(100, Math.max(8, Math.round((m.stock / 300) * 100)));
       return `
       <button class="nika-deal-card" data-med="${m.id}" aria-label="View ${esc(m.name)}">
         <div class="nika-deal-badges">
           ${disc > 0 ? `<span class="nika-b-off">-${disc}%</span>` : ''}
-          ${m.rx ? '<span class="nika-b-feat">Rx</span>' : '<span class="nika-b-feat">Popular</span>'}
+          ${m.rx ? '<span class="nika-b-feat">Rx</span>' : ''}
         </div>
         <div class="nika-deal-img"><img src="${esc(medImg(m))}" alt="${esc(m.name)}" loading="lazy"></div>
-        <div class="nika-stock-meta"><span>Stock: <b>${m.stock}</b></span><span>${esc(m.pack)}</span></div>
-        <div class="nika-stock-bar"><i style="width:${pctStock}%"></i></div>
         <div class="nika-deal-brand">${esc(m.company)}</div>
         <h3>${esc(m.name)}</h3>
-        <div class="nika-deal-sub">${esc(m.generic)}</div>
+        <div class="nika-deal-sub">${esc(m.pack)}</div>
         <div class="nika-deal-price">
           <b>${money(m.selling)}</b>
           ${m.mrp > m.selling ? `<s>${money(m.mrp)}</s>` : ''}
@@ -462,7 +458,7 @@
     let q = params.get('q') || '', cat = params.get('cat') || '', sort = 'name', avail = '', view = 'grid';
     $('#q').value = q;
     const chips = $('#chips');
-    const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}" style="--c:${c ? catColor(c) : 'var(--mut)'}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
+    const drawChips = () => chips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-cat="${esc(c)}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All'}</button>`).join('');
     const draw = () => {
       let list = DATA.meds.filter(m => match(m, q) && (!cat || m.category === cat) && (!avail || (avail === 'in' ? m.stock > 0 : avail === 'rx' ? m.rx : !m.rx)));
       list.sort(sort === 'low' ? (a, b) => a.selling - b.selling : sort === 'high' ? (a, b) => b.selling - a.selling : sort === 'disc' ? (a, b) => discountPct(b) - discountPct(a) : (a, b) => a.name.localeCompare(b.name));
@@ -513,7 +509,7 @@
     const rChips = $('#rChips');
     const drawChips = () => {
       if (!rChips) return;
-      rChips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-rcat="${esc(c)}" style="--c:${c ? catColor(c) : 'var(--mut)'}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All Categories'}</button>`).join('');
+      rChips.innerHTML = ['', ...cats()].map(c => `<button class="chip ${c === cat ? 'active' : ''}" data-rcat="${esc(c)}">${c ? `<i class="fa-solid ${catIcon(c)}"></i>` : '<i class="fa-solid fa-border-all"></i>'}${c ? esc(c) : 'All Categories'}</button>`).join('');
     };
 
     const getFiltered = () => {
