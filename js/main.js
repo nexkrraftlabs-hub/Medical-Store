@@ -8,7 +8,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- Header (Top nav: 5 main pages) ---------- */
+  /* ---------- Header (Nika-inspired Two-Tier Royal Navy Header · 5 Main Links) ---------- */
   const NAV = [
     ['index.html', 'Home', 'fa-house', 'home'],
     ['medicines.html', 'Medicines', 'fa-pills', 'medicines'],
@@ -25,14 +25,39 @@
     ['terms.html', 'Terms', 'fa-file-contract', 'terms']
   ];
   const link = ([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><i class="fa-solid ${i}"></i>${l}</a>`;
+  const hdrCats = [...new Set(DATA.meds.map(m => m.category))].sort();
   $('#site-header').outerHTML = `
-  <header class="hdr"><div class="container">
-    <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
-      <span>${esc(S.name)}<small>${esc(S.type)} · DL ${esc(S.lic20)}</small></span></a>
-    <nav class="nav" id="nav">${NAV.map(link).join('')}</nav>
-    <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars-staggered"></i></button>
-  </div></header>`;
+  <header class="hdr nika-hdr">
+    <div class="nika-top-bar">
+      <div class="container nika-top-inner">
+        <a href="index.html" class="logo nika-logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
+          <span>${esc(S.name)}<small>${esc(S.type)} · ${esc(S.lic20)}</small></span></a>
+        <form class="nika-search" id="topSearch" action="medicines.html" role="search">
+          <select name="cat" aria-label="Category filter">
+            <option value="">All</option>
+            ${hdrCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+          </select>
+          <input name="q" type="search" placeholder="Search medicines, salts or company..." aria-label="Search medicines">
+          <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+        <div class="nika-top-actions">
+          <a href="tel:${esc(S.phone.replace(/\s/g, ''))}" class="nika-phone-pill"><i class="fa-solid fa-phone"></i><span>${esc(S.phone)}</span></a>
+          <a href="admin.html" class="nika-icon-act" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
+          <a href="rate-list.html" class="nika-icon-act" title="Rate list" aria-label="Open rate list"><i class="fa-solid fa-tags"></i><span class="nika-cnt">${DATA.meds.length}</span></a>
+          <button class="nika-icon-act menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars-staggered"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="nika-sub-bar">
+      <div class="container nika-sub-inner">
+        <nav class="nav nika-nav" id="nav">${NAV.map(link).join('')}</nav>
+        <div class="nika-sub-right">
+          <a href="index.html#hospitalAffiliation"><i class="fa-solid fa-hospital"></i>Hospital Affiliation</a>
+          <a href="gallery.html"><i class="fa-solid fa-certificate"></i>Certificates</a>
+        </div>
+      </div>
+    </div>
+  </header>`;
   // Side drawer (mobile / tablet navigation)
   const dlink = ([h, l, i, k]) => `<a href="${h}" class="drawer-link ${k === page ? 'active' : ''}"><span class="di"><i class="fa-solid ${i}"></i></span>${l}<i class="fa-solid fa-chevron-right chev"></i></a>`;
   document.body.insertAdjacentHTML('beforeend', `
@@ -330,17 +355,28 @@
       startHero();
     }
 
-    const miniMeds = [1, 2, 17].map(id => DATA.meds.find(m => m.id === id)).filter(Boolean);
-    if ($('#heroMiniStrip')) {
-      $('#heroMiniStrip').innerHTML = miniMeds.map(m => `
-        <button class="hero-mini-card" data-med="${m.id}" aria-label="View ${esc(m.name)}">
-          <img src="${esc(medImg(m))}" alt="${esc(m.name)}">
-          <div style="min-width:0">
-            <b>${esc(m.name)}</b>
-            <span>${money(m.selling)} <small class="muted" style="font-weight:500">${esc(m.pack)}</small></span>
-          </div>
-        </button>`).join('');
-    }
+    const dealCard = m => {
+      const disc = discountPct(m);
+      const pctStock = Math.min(100, Math.max(8, Math.round((m.stock / 300) * 100)));
+      return `
+      <button class="nika-deal-card" data-med="${m.id}" aria-label="View ${esc(m.name)}">
+        <div class="nika-deal-badges">
+          ${disc > 0 ? `<span class="nika-b-off">-${disc}%</span>` : ''}
+          ${m.rx ? '<span class="nika-b-feat">Rx</span>' : '<span class="nika-b-feat">Popular</span>'}
+        </div>
+        <div class="nika-deal-img"><img src="${esc(medImg(m))}" alt="${esc(m.name)}" loading="lazy"></div>
+        <div class="nika-stock-meta"><span>Stock: <b>${m.stock}</b></span><span>${esc(m.pack)}</span></div>
+        <div class="nika-stock-bar"><i style="width:${pctStock}%"></i></div>
+        <div class="nika-deal-brand">${esc(m.company)}</div>
+        <h3>${esc(m.name)}</h3>
+        <div class="nika-deal-sub">${esc(m.generic)}</div>
+        <div class="nika-deal-price">
+          <b>${money(m.selling)}</b>
+          ${m.mrp > m.selling ? `<s>${money(m.mrp)}</s>` : ''}
+        </div>
+      </button>`;
+    };
+
     const CAT_SHOWCASE = {
       'Fever & Pain': 'images/med-01-paracetamol.jpg',
       'Antibiotic': 'images/med-02-azithromycin.jpg',
@@ -355,38 +391,59 @@
       'Respiratory': 'images/med-18-inhaler.svg',
       'Eye Care': 'images/med-19-eye-drops.svg'
     };
-    $('#catGrid').innerHTML = cats().map(c => {
+    const catGrid = $('#catGrid');
+    catGrid.innerHTML = cats().map(c => {
       const items = DATA.meds.filter(m => m.category === c);
       const thumb = CAT_SHOWCASE[c] || (items[0] ? medImg(items[0]) : 'images/hero-medicines.jpg');
-      const minP = items.length ? Math.min(...items.map(m => m.selling)) : 0;
-      return `<a class="cat cat-card reveal" style="--c:${catColor(c)}" href="medicines.html?cat=${encodeURIComponent(c)}">
-        <div class="cat-media">
-          <img src="${esc(thumb)}" alt="${esc(c)} medicines" loading="lazy">
-          <span class="cat-badge-ico"><i class="fa-solid ${catIcon(c)}"></i></span>
-        </div>
-        <div class="cat-body">
-          <b>${esc(c)}</b>
-          <div class="cat-meta">
-            <span>${items.length} item${items.length > 1 ? 's' : ''} · From ${money(minP)}</span>
-            <span class="cat-go"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </div>
+      return `<a class="nika-cat-item" href="medicines.html?cat=${encodeURIComponent(c)}">
+        <div class="nika-cat-thumb"><img src="${esc(thumb)}" alt="${esc(c)}" loading="lazy"></div>
+        <b>${esc(c)}</b>
+        <span>${items.length} medicine${items.length > 1 ? 's' : ''}</span>
       </a>`;
     }).join('');
-    $('#featured').innerHTML = DATA.meds.filter(m => m.stock > 0).slice(0, 8).map(medCard).join('');
+    if ($('#catPrev') && $('#catNext')) {
+      $('#catPrev').addEventListener('click', () => catGrid.scrollBy({ left: -280, behavior: 'smooth' }));
+      $('#catNext').addEventListener('click', () => catGrid.scrollBy({ left: 280, behavior: 'smooth' }));
+    }
+
+    if ($('#dealsGrid')) {
+      const topDeals = [...DATA.meds].filter(m => m.stock > 0).sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 5);
+      $('#dealsGrid').innerHTML = topDeals.map(dealCard).join('');
+    }
+
+    const popCats = ['', 'Fever & Pain', 'Antibiotic', 'Diabetes', 'Heart & BP', 'Vitamins'];
+    let activePop = '';
+    const renderFeatured = () => {
+      const list = DATA.meds.filter(m => m.stock > 0 && (!activePop || m.category === activePop)).slice(0, 8);
+      $('#featured').innerHTML = list.map(medCard).join('');
+    };
+    if ($('#popTabs')) {
+      const drawPopTabs = () => {
+        $('#popTabs').innerHTML = popCats.map(c =>
+          `<button type="button" class="nika-tab ${c === activePop ? 'active' : ''}" data-ptab="${esc(c)}">${c ? esc(c) : 'All Medicines'}</button>`).join('');
+      };
+      $('#popTabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-ptab]'); if (!b) return;
+        activePop = b.dataset.ptab; drawPopTabs(); renderFeatured();
+      });
+      drawPopTabs();
+    }
+    renderFeatured();
     if ($('#homeRatePreview')) {
       $('#homeRatePreview').innerHTML = medTableHtml(DATA.meds.slice(0, 6), S.showPtr);
     }
     const packs = DATA.meds.reduce((a, m) => a + m.stock, 0);
     const avgDisc = DATA.meds.length ? Math.round(DATA.meds.reduce((a, m) => a + discountPct(m), 0) / DATA.meds.length) : 0;
-    $('#sMeds').textContent = DATA.meds.length;
-    $('#sCats').textContent = cats().length;
-    $('#sDisc').textContent = avgDisc + '%';
+    if ($('#sMeds')) $('#sMeds').textContent = DATA.meds.length;
+    if ($('#sCats')) $('#sCats').textContent = cats().length;
+    if ($('#sDisc')) $('#sDisc').textContent = avgDisc + '%';
     if ($('#fPacks')) $('#fPacks').textContent = packs.toLocaleString('en-IN') + '+';
     if ($('#fUpd')) $('#fUpd').textContent = fmtDate(lastUpdate(DATA));
-    $('#ctaWa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent('Hi, I want to check medicine availability.');
-    $('#ctaWa').target = '_blank';
-    $('#ctaCall').href = 'tel:' + S.phone.replace(/\s/g, '');
+    if ($('#ctaWa')) {
+      $('#ctaWa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent('Hi, I want to check medicine availability.');
+      $('#ctaWa').target = '_blank';
+    }
+    if ($('#ctaCall')) $('#ctaCall').href = 'tel:' + S.phone.replace(/\s/g, '');
   }
 
   /* ---------- Page: Medicines ---------- */
