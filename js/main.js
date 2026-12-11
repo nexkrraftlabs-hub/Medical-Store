@@ -8,16 +8,16 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- Header ---------- */
+  /* ---------- Header (Top nav: 5 main pages) ---------- */
   const NAV = [
     ['index.html', 'Home', 'fa-house', 'home'],
     ['medicines.html', 'Medicines', 'fa-pills', 'medicines'],
     ['rate-list.html', 'Rate List', 'fa-tags', 'rates'],
     ['about.html', 'About', 'fa-circle-info', 'about'],
-    ['blog.html', 'Blog', 'fa-newspaper', 'blog'],
     ['contact.html', 'Contact', 'fa-envelope', 'contact']
   ];
   const MORE = [
+    ['blog.html', 'Blog', 'fa-newspaper', 'blog'],
     ['reviews.html', 'Reviews', 'fa-star', 'reviews'],
     ['faq.html', 'FAQ', 'fa-circle-question', 'faq'],
     ['gallery.html', 'Gallery', 'fa-images', 'gallery'],
@@ -25,15 +25,11 @@
     ['terms.html', 'Terms', 'fa-file-contract', 'terms']
   ];
   const link = ([h, l, i, k]) => `<a href="${h}" class="${k === page ? 'active' : ''}"><i class="fa-solid ${i}"></i>${l}</a>`;
-  const moreActive = MORE.some(m => m[3] === page);
   $('#site-header').outerHTML = `
   <header class="hdr"><div class="container">
     <a href="index.html" class="logo"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>
       <span>${esc(S.name)}<small>DL ${esc(S.lic20)}</small></span></a>
-    <nav class="nav" id="nav">${NAV.map(link).join('')}
-      <div class="more"><button class="more-btn ${moreActive ? 'active' : ''}" id="moreBtn" aria-expanded="false" aria-haspopup="true"><i class="fa-solid fa-ellipsis"></i>More<i class="fa-solid fa-chevron-down caret"></i></button>
-        <div class="drop" id="drop">${MORE.map(link).join('')}</div></div>
-    </nav>
+    <nav class="nav" id="nav">${NAV.map(link).join('')}</nav>
     <a href="admin.html" class="icon-btn admin" title="Admin panel" aria-label="Open admin panel"><i class="fa-solid fa-user-shield"></i></a>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars-staggered"></i></button>
   </div></header>`;
@@ -50,7 +46,7 @@
       <div class="drawer-cta"><a class="btn" href="tel:${esc(S.phone.replace(/\s/g, ''))}"><i class="fa-solid fa-phone"></i>Call</a><a class="btn wa" href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>WhatsApp</a></div>
       <div class="drawer-ft"><span><i class="fa-solid fa-clock"></i> ${esc(S.hours)}</span><span>DL 20B <b>${esc(S.lic20)}</b></span><span>DL 21B <b>${esc(S.lic21)}</b></span></div>
     </aside>`);
-  const menuBtn = $('#menuBtn'), drawer = $('#drawer'), navOv = $('#navOv'), moreBtn = $('#moreBtn'), drop = $('#drop');
+  const menuBtn = $('#menuBtn'), drawer = $('#drawer'), navOv = $('#navOv');
   const setDrawer = open => {
     drawer.classList.toggle('open', open); navOv.classList.toggle('open', open);
     document.body.classList.toggle('lock', open);
@@ -61,13 +57,11 @@
   $('#drawerClose').addEventListener('click', () => setDrawer(false));
   navOv.addEventListener('click', () => setDrawer(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false); });
-  matchMedia('(min-width:1101px)').addEventListener('change', e => { if (e.matches) setDrawer(false); });
+  matchMedia('(min-width:961px)').addEventListener('change', e => { if (e.matches) setDrawer(false); });
   // swipe left to close
   let tx = null;
   drawer.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
   drawer.addEventListener('touchend', e => { if (tx !== null && e.changedTouches[0].clientX - tx < -60) setDrawer(false); tx = null; });
-  moreBtn.addEventListener('click', e => { e.stopPropagation(); const o = drop.classList.toggle('open'); moreBtn.setAttribute('aria-expanded', o); });
-  document.addEventListener('click', e => { if (!e.target.closest('.more')) { drop.classList.remove('open'); moreBtn.setAttribute('aria-expanded', false); } });
 
   /* ---------- Footer ---------- */
   const tel = S.phone.replace(/\s/g, '');

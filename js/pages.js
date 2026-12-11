@@ -49,8 +49,8 @@
 
   /* ---------- About ---------- */
   if (page === 'about') {
-    const storePhoto = DATA.gallery.find(g => g.type === 'store');
-    $('#aboutImg').src = storePhoto ? storePhoto.img : phCover('Our store', '#0f766e', '#14b8a6');
+    const storePhoto = DATA.gallery.find(g => g.type === 'store' && g.img && g.img.endsWith('.jpg')) || DATA.gallery.find(g => g.type === 'store');
+    $('#aboutImg').src = storePhoto ? storePhoto.img : 'images/hero-pharmacy-care.jpg';
     $('#aEst').textContent = A.established; $('#aEst2').textContent = A.established;
     $('#aIntro').textContent = A.intro; $('#aStory').textContent = A.story;
     $('#aMission').textContent = A.mission; $('#aVision').textContent = A.vision;

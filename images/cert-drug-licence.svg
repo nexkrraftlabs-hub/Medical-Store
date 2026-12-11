@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <filter id="shc" x="-12%" y="-12%" width="124%" height="124%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="#f4f7f6"/>
+  <g filter="url(#shc)">
+    <rect x="56" y="42" width="688" height="516" rx="16" fill="#fffdf8"/>
+    <rect x="76" y="62" width="648" height="476" rx="10" fill="none" stroke="#0f766e" stroke-width="5"/>
+    <rect x="88" y="74" width="624" height="452" rx="6" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <!-- Top emblem -->
+    <rect x="300" y="96" width="200" height="32" rx="16" fill="#0f766e"/>
+    <text x="400" y="117" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1.5">OFFICIAL LICENCE</text>
+    <text x="400" y="182" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#0f172a" text-anchor="middle">Retail Drug Licence</text>
+    <line x1="220" y1="208" x2="580" y2="208" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="400" y="258" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f766e" text-anchor="middle">Form 20B &amp; Form 21B</text>
+    <text x="400" y="296" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#334155" text-anchor="middle">UP32/20B/2024/0471 · UP32/21B/2024/0472</text>
+    <text x="400" y="330" font-family="Inter,Arial,sans-serif" font-size="15" fill="#64748b" text-anchor="middle">Issued by Drug Controller, Uttar Pradesh</text>
+    <!-- Seal -->
+    <circle cx="400" cy="422" r="48" fill="#0f766e" opacity="0.12"/>
+    <circle cx="400" cy="422" r="36" fill="none" stroke="#0f766e" stroke-width="3"/>
+    <rect x="394" y="404" width="12" height="36" rx="3" fill="#0f766e"/>
+    <rect x="382" y="416" width="36" height="12" rx="3" fill="#0f766e"/>
+    <text x="400" y="502" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle">SANJEEVANI MEDICAL STORE · HAZRATGANJ, LUCKNOW (DEMO RECORD)</text>
+  </g>
+</svg>

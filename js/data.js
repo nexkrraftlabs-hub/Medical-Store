@@ -3,7 +3,7 @@
    Data browser ke localStorage mein save hota hai.
    Real deployment mein isse API / database (e.g. Cloudflare D1) se replace karein.
    ========================================================== */
-const DB_KEY = 'sanjeevani_store_v3';
+const DB_KEY = 'sanjeevani_store_v4';
 const LOW_STOCK = 15;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -168,13 +168,13 @@ const SEED_FAQS = [
 ];
 
 const SEED_BLOG = [
-  { title: 'How to read a medicine label correctly', category: 'Medicine Safety', c1: '#0f766e', c2: '#14b8a6', days: 6,
+  { title: 'How to read a medicine label correctly', category: 'Medicine Safety', cover: 'images/med-01-paracetamol.jpg', days: 6,
     excerpt: 'Batch number, expiry, MRP and storage instructions: what each part of the label means and why it matters.',
     content: 'Every medicine pack carries important information. Reading it takes a minute and can prevent mistakes.\n\n## What to check every time\n- Name and strength: make sure it matches your prescription, for example 500 mg vs 650 mg.\n- Expiry date: never use a medicine after the expiry month printed on the pack.\n- Batch number: useful if there is ever a recall.\n- MRP: the maximum price you can be charged, including all taxes.\n\n## Storage instructions\nSome medicines like insulin need a refrigerator (2 to 8 °C). Others should be kept below 25 °C, away from sunlight and moisture.\n\nIf anything on the label is unclear, ask our pharmacist before using the medicine.' },
-  { title: 'Monsoon health: preventing dehydration with ORS', category: 'Health Tips', c1: '#0284c7', c2: '#38bdf8', days: 14,
+  { title: 'Monsoon health: preventing dehydration with ORS', category: 'Health Tips', cover: 'images/med-09-ors.jpg', days: 14,
     excerpt: 'Diarrhoea and fever are common in the rainy season. Here is how ORS helps and when to see a doctor.',
     content: 'During the monsoon, water-borne infections can cause diarrhoea and fluid loss, especially in children and the elderly.\n\n## How ORS helps\nOral rehydration salts replace both water and salts lost from the body. Mix one sachet in the exact amount of clean drinking water written on the pack.\n\n## See a doctor if\n- There is blood in the stool or high fever.\n- The person cannot keep fluids down.\n- There are signs of severe dehydration such as very little urine, drowsiness or sunken eyes.\n\nThis article is general information, not medical advice.' },
-  { title: 'Why you should complete your antibiotic course', category: 'Medicine Safety', c1: '#7c3aed', c2: '#a78bfa', days: 25,
+  { title: 'Why you should complete your antibiotic course', category: 'Medicine Safety', cover: 'images/med-02-azithromycin.jpg', days: 25,
     excerpt: 'Stopping antibiotics early can make infections come back stronger. Here is what to keep in mind.',
     content: 'Antibiotics work only against bacterial infections and only when taken exactly as prescribed.\n\n## Do\n- Take every dose at the prescribed time.\n- Complete the full course even if you feel better.\n\n## Do not\n- Share antibiotics or use leftover tablets.\n- Take antibiotics for a cold or flu without a doctor\'s advice.\n\nMisuse of antibiotics leads to antimicrobial resistance, which makes future infections harder to treat. Ask our pharmacist if you have questions about your prescription.' }
 ];
@@ -219,14 +219,14 @@ const DEFAULT_DATA = () => ({
   faqs: SEED_FAQS.map((f, i) => ({ id: i + 1, category: f[0], q: f[1], a: f[2] })),
   reviews: [],
   gallery: [
-    { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj', img: phCover('Store front', '#0f766e', '#14b8a6'), date: daysAgo(40) },
-    { id: 2, type: 'store', title: 'Medicine shelves', desc: 'Organised storage by category', img: phCover('Medicine shelves', '#0b5d57', '#2dd4bf'), date: daysAgo(38) },
-    { id: 3, type: 'store', title: 'Cold storage', desc: 'Refrigerator for insulin and vaccines (2-8 °C)', img: phCover('Cold storage', '#0284c7', '#7dd3fc'), date: daysAgo(30) },
-    { id: 4, type: 'certificate', title: 'Drug licence (20B / 21B)', desc: 'Retail drug licence issued by Drug Controller, U.P.', img: phCert('Retail Drug Licence', 'Form 20B / 21B', '#0f766e'), date: daysAgo(60) },
-    { id: 5, type: 'certificate', title: 'Pharmacist registration', desc: 'State Pharmacy Council registration', img: phCert('Pharmacist Registration', 'U.P. State Pharmacy Council', '#1d4ed8'), date: daysAgo(60) },
-    { id: 6, type: 'affiliation', title: 'Hospital affiliation', desc: 'Affiliation certificate from partner hospital', img: phCert('Hospital Affiliation', 'Example City Hospital, Lucknow', '#b45309'), date: daysAgo(20) }
+    { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj, Lucknow', img: 'images/gallery-store-front.svg', date: daysAgo(40) },
+    { id: 2, type: 'store', title: 'Medicine counter & shelves', desc: 'Organised storage by category', img: 'images/hero-pharmacy-care.jpg', date: daysAgo(38) },
+    { id: 3, type: 'store', title: 'Cold storage (2–8 °C)', desc: 'Refrigerator for insulin and biologics', img: 'images/gallery-cold-storage.svg', date: daysAgo(30) },
+    { id: 4, type: 'certificate', title: 'Drug licence (20B / 21B)', desc: 'Retail drug licence issued by Drug Controller, U.P.', img: 'images/cert-drug-licence.svg', date: daysAgo(60) },
+    { id: 5, type: 'certificate', title: 'Pharmacist registration', desc: 'State Pharmacy Council registration', img: 'images/cert-pharmacist-reg.svg', date: daysAgo(60) },
+    { id: 6, type: 'affiliation', title: 'Hospital affiliation', desc: 'Affiliation certificate from partner hospital', img: 'images/cert-hospital-affil.svg', date: daysAgo(20) }
   ],
-  blog: SEED_BLOG.map((b, i) => ({ id: i + 1, title: b.title, category: b.category, date: daysAgo(b.days), author: 'Neha Verma, B.Pharm', cover: phCover(b.category, b.c1, b.c2), excerpt: b.excerpt, content: b.content, published: true })),
+  blog: SEED_BLOG.map((b, i) => ({ id: i + 1, title: b.title, category: b.category, date: daysAgo(b.days), author: 'Neha Verma, B.Pharm', cover: b.cover, excerpt: b.excerpt, content: b.content, published: true })),
   messages: []
 });
 
