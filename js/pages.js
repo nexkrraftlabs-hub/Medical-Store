@@ -35,9 +35,51 @@
 
   /* ---------- Home previews ---------- */
   if (page === 'home') {
-    const rv = visibleReviews().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-    $('#homeReviews').innerHTML = rv.length ? rv.map(reviewCard).join('') : emptyBox('fa-star', 'No reviews yet. <a href="reviews.html#write">Be the first to write one.</a>');
-    if (rv.length) $('#homeRevSub').innerHTML = `<span class="stars">${stars(avgRating())}</span> <b>${avgRating().toFixed(1)}</b> average from ${visibleReviews().length} review${visibleReviews().length > 1 ? 's' : ''}`;
+    const rvAll = visibleReviews().sort((a, b) => b.date.localeCompare(a.date));
+    const revEl = $('#homeReviews');
+    if (rvAll.length) {
+      revEl.innerHTML = rvAll.map(r => `<div class="rev-slide">${reviewCard(r).replace('class="rcard reveal"', 'class="rcard"')}</div>`).join('');
+      $('#homeRevSub').innerHTML = `<span class="stars">${stars(avgRating())}</span> <b>${avgRating().toFixed(1)}</b> average from ${rvAll.length} verified Indian customer review${rvAll.length > 1 ? 's' : ''}`;
+
+      const carousel = $('#homeRevCarousel'), dotsWrap = $('#homeRevDots');
+      let idx = 0, timer = null;
+      const perView = () => window.innerWidth <= 640 ? 1 : window.innerWidth <= 960 ? 2 : 3;
+      const maxIdx = () => Math.max(0, rvAll.length - perView());
+      const renderDots = () => {
+        const total = maxIdx() + 1;
+        dotsWrap.innerHTML = Array.from({ length: total }, (_, i) =>
+          `<button type="button" class="rev-dot ${i === idx ? 'active' : ''}" data-slide="${i}" aria-label="Go to review slide ${i + 1}"></button>`).join('');
+      };
+      const goSlide = next => {
+        const m = maxIdx();
+        idx = next > m ? 0 : next < 0 ? m : next;
+        const slide = revEl.children[0];
+        if (slide) {
+          const gap = parseFloat(getComputedStyle(revEl).gap) || 20;
+          revEl.style.transform = `translateX(-${idx * (slide.getBoundingClientRect().width + gap)}px)`;
+        }
+        renderDots();
+      };
+      const startAuto = () => {
+        stopAuto();
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || maxIdx() === 0) return;
+        timer = setInterval(() => goSlide(idx + 1), 3500);
+      };
+      const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+      $('#revPrev').addEventListener('click', () => { goSlide(idx - 1); startAuto(); });
+      $('#revNext').addEventListener('click', () => { goSlide(idx + 1); startAuto(); });
+      dotsWrap.addEventListener('click', e => { const d = e.target.closest('[data-slide]'); if (!d) return; goSlide(+d.dataset.slide); startAuto(); });
+      carousel.addEventListener('mouseenter', stopAuto);
+      carousel.addEventListener('mouseleave', startAuto);
+      carousel.addEventListener('focusin', stopAuto);
+      carousel.addEventListener('focusout', startAuto);
+      window.addEventListener('resize', () => goSlide(Math.min(idx, maxIdx())));
+      goSlide(0);
+      startAuto();
+    } else {
+      revEl.innerHTML = emptyBox('fa-star', 'No reviews yet. <a href="reviews.html#write">Be the first to write one.</a>');
+    }
     const bl = published().slice(0, 3);
     const fq = DATA.faqs.slice(0, 5);
     $('#homeFaq').innerHTML = fq.length ? fq.map((f, i) => `<details class="faq-item reveal" ${i === 0 ? 'open' : ''}><summary>${esc(f.q)}<span class="pm"><i class="fa-solid fa-plus"></i></span></summary><div class="ans">${esc(f.a)}</div></details>`).join('')

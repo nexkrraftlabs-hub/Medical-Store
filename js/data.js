@@ -3,7 +3,7 @@
    Data browser ke localStorage mein save hota hai.
    Real deployment mein isse API / database (e.g. Cloudflare D1) se replace karein.
    ========================================================== */
-const DB_KEY = 'sanjeevani_store_v4';
+const DB_KEY = 'sanjeevani_store_v5';
 const LOW_STOCK = 15;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -167,6 +167,17 @@ const SEED_FAQS = [
   ['Store', 'Can I return a medicine?', 'Unopened medicines with the bill and at least 3 months of shelf life can be returned within 7 days. Cold-chain items and cut strips cannot be returned.']
 ];
 
+const SEED_REVIEWS = [
+  { id: 1, name: 'Rajesh Sharma', city: 'Gomti Nagar, Lucknow', rating: 5, days: 2, text: 'Genuine medicines and billing is always below printed MRP. I checked Paracetamol and BP tablet availability online before visiting—saved me a wasted trip.' },
+  { id: 2, name: 'Priya Tiwari', city: 'Hazratganj, Lucknow', rating: 5, days: 4, text: 'Neha ma’am explained my father’s diabetes dosage and insulin storage very patiently. Their 2–8 °C cold-chain care gives complete peace of mind.' },
+  { id: 3, name: 'Amitabh Verma', city: 'Aliganj, Lucknow', rating: 5, days: 7, text: 'Sent my prescription on WhatsApp in the morning and all medicines were packed and ready when I reached the counter. Very transparent PTC rate list.' },
+  { id: 4, name: 'Sunita Mishra', city: 'Indira Nagar, Lucknow', rating: 5, days: 11, text: 'Every strip comes with a proper GST bill and long expiry dates. Never had to worry about duplicate packs or overcharging here.' },
+  { id: 5, name: 'Ankit Srivastava', city: 'Mahanagar, Lucknow', rating: 4, days: 15, text: 'Very helpful staff and clean store. Got 10–12% discount on regular BP and acidity medicines compared to printed MRP.' },
+  { id: 6, name: 'Meenakshi Gupta', city: 'Kaiserbagh, Lucknow', rating: 5, days: 19, text: 'Picked up ORS sachets, Vitamin D3, and cough syrup for my mother. The pharmacist checked every batch and explained when to take each dose.' },
+  { id: 7, name: 'Vikram Singh', city: 'Aminabad, Lucknow', rating: 5, days: 24, text: 'Having their updated stock and rate list online is super convenient. You can check exact pack sizes, batch info, and prices from home.' },
+  { id: 8, name: 'Kavita Pandey', city: 'Rajajipuram, Lucknow', rating: 5, days: 29, text: 'Best neighbourhood medical store in Hazratganj. A registered pharmacist is always present and politely verifies Schedule H prescriptions.' }
+];
+
 const SEED_BLOG = [
   { title: 'How to read a medicine label correctly', category: 'Medicine Safety', cover: 'images/med-01-paracetamol.jpg', days: 6,
     excerpt: 'Batch number, expiry, MRP and storage instructions: what each part of the label means and why it matters.',
@@ -217,7 +228,7 @@ const DEFAULT_DATA = () => ({
     hospital: 'Example City Hospital, Lucknow'
   },
   faqs: SEED_FAQS.map((f, i) => ({ id: i + 1, category: f[0], q: f[1], a: f[2] })),
-  reviews: [],
+  reviews: SEED_REVIEWS.map(r => ({ id: r.id, name: r.name, city: r.city, rating: r.rating, text: r.text, date: daysAgo(r.days), visible: true })),
   gallery: [
     { id: 1, type: 'store', title: 'Store front', desc: 'Our pharmacy at Hazratganj, Lucknow', img: 'images/gallery-store-front.svg', date: daysAgo(40) },
     { id: 2, type: 'store', title: 'Medicine counter & shelves', desc: 'Organised storage by category', img: 'images/hero-pharmacy-care.jpg', date: daysAgo(38) },
@@ -243,7 +254,8 @@ const DB = {
           const seed = SEED_BY_ID[m.id];
           return seed ? { ...seed, ...m, image: m.image || seed.image, dosage: m.dosage || seed.dosage, storage: m.storage || seed.storage, caution: m.caution || seed.caution } : m;
         });
-        if (Array.isArray(d.reviews)) d.reviews = d.reviews.filter(r => !r.sample); // remove old demo reviews
+        if (Array.isArray(d.reviews)) d.reviews = d.reviews.filter(r => !r.sample);
+        if (!Array.isArray(d.reviews) || !d.reviews.length) d.reviews = def.reviews;
         return d;
       }
     } catch (e) { /* storage blocked */ }

@@ -725,3 +725,18 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
 .page-hd-cap b{font-size:14px;display:block;line-height:1.25}
 .page-hd-cap span{font-size:12px;opacity:.9}
 @media(max-width:860px){.page-hd-grid{grid-template-columns:1fr}.page-hd-visual{max-width:480px}}
+
+/* Auto-sliding Customer Reviews Carousel */
+.rev-carousel{position:relative}
+.rev-viewport{overflow:hidden;padding:6px 2px 12px}
+.rev-track{display:flex;gap:20px;transition:transform .55s cubic-bezier(.22,.8,.32,1);will-change:transform}
+.rev-slide{flex:0 0 calc((100% - 40px) / 3);display:flex}
+.rev-slide .rcard{width:100%;box-shadow:var(--sh-sm);transition:box-shadow .2s,transform .2s}
+.rev-slide .rcard:hover{box-shadow:var(--sh);transform:translateY(-3px)}
+.rev-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}
+.rev-dots{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rev-dot{width:9px;height:9px;border-radius:99px;border:0;background:#cdd9d5;cursor:pointer;transition:width .25s,background .25s;padding:0}
+.rev-dot.active{width:26px;background:var(--pri)}
+.rev-arrows{display:flex;gap:8px}
+@media(max-width:960px){.rev-slide{flex:0 0 calc((100% - 20px) / 2)}}
+@media(max-width:640px){.rev-slide{flex:0 0 100%}}

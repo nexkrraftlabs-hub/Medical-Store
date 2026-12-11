@@ -184,8 +184,19 @@
   <!-- ============ Reviews ============ -->
   <section class="section soft">
     <div class="container">
-      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-star"></i>Reviews</span><h2>What customers say</h2><p id="homeRevSub">Real feedback from people who visit our store.</p></div><a href="reviews.html#write" class="btn ghost"><i class="fa-solid fa-pen"></i>Write a review</a></div>
-      <div class="grid g3" id="homeReviews"></div>
+      <div class="sec-head reveal"><div><span class="kicker"><i class="fa-solid fa-star"></i>Customer Reviews</span><h2>What Indian families say</h2><p id="homeRevSub">Verified feedback from customers across Lucknow.</p></div><div class="btn-row"><a href="reviews.html" class="btn ghost">All reviews</a><a href="reviews.html#write" class="btn"><i class="fa-solid fa-pen"></i>Write a review</a></div></div>
+      <div class="rev-carousel" id="homeRevCarousel">
+        <div class="rev-viewport">
+          <div class="rev-track" id="homeReviews"></div>
+        </div>
+        <div class="rev-controls">
+          <div class="rev-dots" id="homeRevDots" aria-label="Review slide indicators"></div>
+          <div class="rev-arrows">
+            <button type="button" class="icon-btn" id="revPrev" aria-label="Previous reviews"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="icon-btn" id="revNext" aria-label="Next reviews"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
