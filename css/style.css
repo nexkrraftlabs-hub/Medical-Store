@@ -1195,3 +1195,6 @@ tr.med-row:hover .row-view-btn{background:var(--pri);color:#fff}
   .nika-search input::placeholder{font-size:14px;color:#646b82}
   .toolbar .grow .input{font-size:16px;min-height:44px}
 }
+
+/* Hide Hero left/right arrow buttons on mobile only (auto-slide continues) */
+@media(max-width:760px){.nika-hero-arrow{display:none!important}}
