@@ -298,9 +298,9 @@ const catIcon = c => CAT_ICONS[c] || 'fa-pills';
 const CAT_COLORS = {
   'Fever & Pain': '#ef4444', 'Antibiotic': '#7c3aed', 'Diabetes': '#0284c7', 'Heart & BP': '#e11d48',
   'Stomach Care': '#d97706', 'Vitamins': '#65a30d', 'Allergy': '#0891b2', 'Skin Care': '#db2777', 'First Aid': '#ea580c',
-  'Cold & Cough': '#0f766e', 'Respiratory': '#0284c7', 'Eye Care': '#0891b2'
+  'Cold & Cough': '#4338ca', 'Respiratory': '#0284c7', 'Eye Care': '#0891b2'
 };
-const catColor = c => CAT_COLORS[c] || '#0f766e';
+const catColor = c => CAT_COLORS[c] || '#4338ca';
 
 /* Resize an uploaded image file to a JPEG data URL */
 const resizeImage = (file, max = 1200, q = 0.82) => new Promise((res, rej) => {

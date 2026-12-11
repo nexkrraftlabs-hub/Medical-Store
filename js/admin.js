@@ -307,7 +307,7 @@
     const R = [...D.reviews].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), vis = R.filter(r => r.visible !== false);
     const avg = vis.length ? vis.reduce((x, r) => x + r.rating, 0) / vis.length : 0;
     const K = (icon, c, val, lbl) => `<div class="card kpi"><span class="ki tint" style="--c:${c}"><i class="fa-solid ${icon}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
-    return `<div class="grid g4" style="margin-bottom:18px">${K('fa-star', '#d97706', vis.length ? avg.toFixed(1) : '—', 'Average rating')}${K('fa-comments', '#0f766e', R.length, 'Total reviews')}${K('fa-eye', '#0284c7', vis.length, 'Visible on website')}${K('fa-eye-slash', '#64748b', R.length - vis.length, 'Hidden')}</div>
+    return `<div class="grid g4" style="margin-bottom:18px">${K('fa-star', '#d97706', vis.length ? avg.toFixed(1) : '—', 'Average rating')}${K('fa-comments', '#4338ca', R.length, 'Total reviews')}${K('fa-eye', '#0284c7', vis.length, 'Visible on website')}${K('fa-eye-slash', '#64748b', R.length - vis.length, 'Hidden')}</div>
       <div class="table-wrap">${R.length ? `<table class="rt"><thead><tr><th>Rating</th><th>Customer</th><th>Review</th><th>Date</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody>
       ${R.map(r => `<tr style="${r.visible === false ? 'opacity:.6' : ''}"><td><span class="stars">${stars(r.rating)}</span></td><td><b>${esc(r.name)}</b><span class="sub">${esc(r.city || '')}</span></td><td style="min-width:240px;max-width:420px">${esc(r.text)}</td><td class="nowrap">${esc(fmtDate(r.date))}</td>
         <td>${r.visible === false ? '<span class="badge b-gray"><i class="fa-solid fa-eye-slash"></i>Hidden</span>' : '<span class="badge b-ok"><i class="fa-solid fa-eye"></i>Visible</span>'}</td>
@@ -326,7 +326,7 @@
   V.faq = () => {
     $('#topActions').innerHTML = `<button class="btn" data-act="addFaq"><i class="fa-solid fa-plus"></i><span>Add FAQ</span></button>`;
     return D.faqs.length ? D.faqs.map((f, i) => `<div class="card" style="margin-bottom:12px;display:flex;gap:16px;align-items:flex-start">
-      <span class="ki tint" style="--c:#0f766e;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none"><i class="fa-solid fa-circle-question"></i></span>
+      <span class="ki tint" style="--c:#4338ca;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none"><i class="fa-solid fa-circle-question"></i></span>
       <div style="flex:1"><span class="badge b-gray">${esc(f.category)}</span><h3 style="margin:8px 0 4px">${esc(f.q)}</h3><p class="muted small">${esc(f.a)}</p></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${i > 0 ? btnIco('faqUp', f.id, 'fa-arrow-up', 'Move up') : ''}${i < D.faqs.length - 1 ? btnIco('faqDown', f.id, 'fa-arrow-down', 'Move down') : ''}${btnIco('editFaq', f.id, 'fa-pen', 'Edit')}${btnIco('delFaq', f.id, 'fa-trash', 'Delete', 'var(--red)')}</div></div>`).join('')
       : `<div class="card">${empty('No FAQs yet. Add your first question.')}</div>`;
@@ -480,7 +480,7 @@
       const src = $('#bigQr canvas'); if (!src) return toast('QR not ready', 'fa-triangle-exclamation');
       const c = document.createElement('canvas'), W = 600, H = 760, x = c.getContext('2d');
       c.width = W; c.height = H; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#0f766e'; x.fillRect(0, 0, W, 110);
+      x.fillStyle = '#4338ca'; x.fillRect(0, 0, W, 110);
       x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 34px Inter, sans-serif'; x.fillText(D.store.name, W / 2, 68);
       x.imageSmoothingEnabled = false; x.drawImage(src, 90, 150, 420, 420);
       x.fillStyle = '#0f172a'; x.font = '600 24px Inter, sans-serif'; x.fillText('Scan to visit our website', W / 2, 620);
@@ -591,7 +591,7 @@
     if (f.id === 'postForm') {
       const d = fd(), id = +f.dataset.id;
       d.published = f.published.checked;
-      d.cover = pendingImg || phCover(d.category, '#0f766e', '#14b8a6');
+      d.cover = pendingImg || phCover(d.category, '#4338ca', '#7c3aed');
       let post;
       if (id) { post = D.blog.find(x => x.id === id); Object.assign(post, d); } else { post = { id: nextIdOf(D.blog), ...d }; D.blog.push(post); }
       if (!persist(id ? 'Post updated' : (d.published ? 'Post published' : 'Draft saved')) && !id) D.blog = D.blog.filter(x => x !== post);

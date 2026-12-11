@@ -73,9 +73,9 @@
         <a href="index.html" class="logo" style="color:#fff"><span class="logo-mark"><i class="fa-solid fa-staff-snake"></i></span>${esc(S.name)}</a>
         <p>${esc(S.tagline)}. Genuine medicines, a registered pharmacist on duty and prices never above MRP.</p>
         <div class="lic">
-          <span><i class="fa-solid fa-certificate" style="color:#5eead4"></i> DL 20B: <b>${esc(S.lic20)}</b></span>
-          <span><i class="fa-solid fa-certificate" style="color:#5eead4"></i> DL 21B: <b>${esc(S.lic21)}</b></span>
-          <span><i class="fa-solid fa-user-doctor" style="color:#5eead4"></i> ${esc(S.pharmacist)} · <b>${esc(S.regNo)}</b></span>
+          <span><i class="fa-solid fa-certificate" style="color:#c4b5fd"></i> DL 20B: <b>${esc(S.lic20)}</b></span>
+          <span><i class="fa-solid fa-certificate" style="color:#c4b5fd"></i> DL 21B: <b>${esc(S.lic21)}</b></span>
+          <span><i class="fa-solid fa-user-doctor" style="color:#c4b5fd"></i> ${esc(S.pharmacist)} · <b>${esc(S.regNo)}</b></span>
         </div>
       </div>
       <div class="links"><h4>Quick links</h4><ul>
@@ -437,7 +437,7 @@
       const maxD = DATA.meds.length ? Math.max(...DATA.meds.map(discountPct)) : 0;
       const K = (ico, c, val, lbl) => `<div class="card kpi"><span class="ki tint" style="--c:${c}"><i class="fa-solid ${ico}"></i></span><div><b>${val}</b><span>${lbl}</span></div></div>`;
       $('#rateSummary').innerHTML =
-        K('fa-pills', '#0f766e', DATA.meds.length, 'Total medicines listed') +
+        K('fa-pills', '#4338ca', DATA.meds.length, 'Total medicines listed') +
         K('fa-circle-check', '#16a34a', `${inStk} / ${DATA.meds.length}`, 'Currently in stock') +
         K('fa-percent', '#d97706', `${avgD}% avg`, 'Discount below MRP') +
         K('fa-tags', '#0284c7', `Up to ${maxD}%`, 'Maximum savings');
